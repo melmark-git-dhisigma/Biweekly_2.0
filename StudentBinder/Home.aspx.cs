@@ -352,7 +352,7 @@ public partial class Home : System.Web.UI.Page
                 }
                 else
                 {
-                    selQry = "SELECT distinct StudentId as Id,(StudentFname+' '+StudentLname) as Name,ImageURL FROM StdtClass stdtcls left Join Student stdt ON stdt.StudentId=stdtcls.StdtId left join Placement plc on stdt.StudentId=plc.StudentPersonalId WHERE stdtcls.ClassId='" + sess.Classid + "' AND stdt.ActiveInd='A' And  stdt.SchoolId='" + sess.SchoolId + "' And stdtcls.ActiveInd='A' AND plc.Location='" + sess.Classid + "' AND plc.status='1' AND (plc.EndDate is null or convert(DATE,plc.EndDate) >= convert(DATE,getdate()))";
+                    selQry = "SELECT distinct StudentId as Id,(StudentFname+' '+StudentLname) as Name,stdt.ImageURL FROM StdtClass stdtcls left Join Student stdt ON stdt.StudentId=stdtcls.StdtId left join Placement plc on stdt.StudentId=plc.StudentPersonalId left join StudentPersonal sp on stdt.StudentPersonalId=sp.StudentPersonalId WHERE stdtcls.ClassId='" + sess.Classid + "' AND stdt.ActiveInd='A' And  stdt.SchoolId='" + sess.SchoolId + "' And stdtcls.ActiveInd='A' AND plc.Location='" + sess.Classid + "' AND plc.status='1' and sp.[PlacementStatus]='A' AND (plc.EndDate is null or convert(DATE,plc.EndDate) >= convert(DATE,getdate()))";
                 }
             }
             else
@@ -363,7 +363,7 @@ public partial class Home : System.Web.UI.Page
                 }
                 else
                 {
-                    selQry = "SELECT distinct StudentId as Id,(StudentFname+' '+StudentLname) as Name,ImageURL FROM StdtClass stdtcls left Join Student stdt ON stdt.StudentId=stdtcls.StdtId left join Placement plc on stdt.StudentId=plc.StudentPersonalId WHERE stdtcls.ClassId='" + sess.Classid + "' AND stdt.ActiveInd='A' And  stdt.SchoolId='" + sess.SchoolId + "' And stdtcls.ActiveInd='A' AND plc.Location='" + sess.Classid + "' AND plc.status='1' AND (plc.EndDate is null or convert(DATE,plc.EndDate) >= convert(DATE,getdate()))";
+                    selQry = "SELECT distinct StudentId as Id,(StudentFname+' '+StudentLname) as Name,stdt.ImageURL FROM StdtClass stdtcls left Join Student stdt ON stdt.StudentId=stdtcls.StdtId left join Placement plc on stdt.StudentId=plc.StudentPersonalId left join StudentPersonal sp on stdt.StudentPersonalId=sp.StudentPersonalId WHERE stdtcls.ClassId='" + sess.Classid + "' AND stdt.ActiveInd='A' And  stdt.SchoolId='" + sess.SchoolId + "' And stdtcls.ActiveInd='A' AND plc.Location='" + sess.Classid + "' AND plc.status='1' and sp.[PlacementStatus]='A' AND (plc.EndDate is null or convert(DATE,plc.EndDate) >= convert(DATE,getdate()))";
                 }
 
             }
@@ -3316,9 +3316,11 @@ public partial class Home : System.Web.UI.Page
                 "  SELECT SCLS.ClassId AS Id, Cls.ClassName AS Name " +
                 "  FROM StdtClass SCLS " +
                 "  INNER JOIN Student ST ON ST.StudentId = SCLS.StdtId " +
+                "  INNER JOIN StudentPersonal sp ON sp.StudentPersonalId = ST.StudentPersonalId " +
                 "  INNER JOIN Class Cls ON Cls.ClassId = SCLS.ClassId " +
                 "  INNER JOIN Placement plc ON ST.StudentId = plc.StudentPersonalId AND plc.Location = SCLS.ClassId " +
                 "  WHERE ST.ActiveInd = 'A' " +
+                "    AND sp.PlacementStatus = 'A' " +
                 "    AND (plc.EndDate IS NULL OR CONVERT(DATE, plc.EndDate) >= CONVERT(DATE, GETDATE())) " +
                 "    AND (ST.StudentFname = '" + name + "' " +
                 "         OR ST.StudentLname = '" + name + "' " +
