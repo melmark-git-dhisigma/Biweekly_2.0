@@ -99,7 +99,7 @@
             }
 
             $(this)
-                .attr('readonly', true)
+                //.attr('readonly', true)
                 .datepicker({
                     dateFormat: "mm/dd/yy",
                     changeMonth: true,
@@ -518,6 +518,13 @@
                 obj.value = '';
             }
         }
+        function allowBackSpaceForDates(e, obj) {
+            var evt = e || window.event;
+            if (evt.keyCode == 8) {
+                obj.value = '';
+            }
+            return false;
+        }
         
 
         document.addEventListener("input", function (e) {
@@ -710,7 +717,7 @@
                                     <table>
                                         <tr>
                                             <td>Date of Meeting:</td>
-                                            <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<asp:TextBox ID="txtDateOfMeeting" runat="server" CssClass="datepicker" onkeydown="return false;" Height="30px" onpaste="return false;"/></td>
+                                            <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<asp:TextBox ID="txtDateOfMeeting" runat="server" CssClass="datepicker" onkeydown='return allowBackSpaceForDates(event,this)' Height="30px" onpaste="return false;"/></td>
                                         </tr>
                                     </table>
                                 </td>
@@ -735,7 +742,7 @@
                                         <tr>
                                             <td>IEP/ISP Signature Date:</td>
                                             <td>
-                                                <asp:TextBox ID="Ieptxt" runat="server" CssClass="dateField" Height="30px" />
+                                                <asp:TextBox ID="Ieptxt" runat="server" CssClass="dateField" onkeydown='return allowBackSpaceForDates(event,this)' Height="30px" />
                                             </td>
                                         </tr>
                             </table>
@@ -766,7 +773,7 @@
 </asp:TemplateField>
         <asp:TemplateField HeaderText="Date Added">
     <ItemTemplate>
-        <asp:TextBox ID="txtDateAdded" runat="server" CssClass="dateField" Text='<%# Eval("DateAdded") %>'></asp:TextBox>
+        <asp:TextBox ID="txtDateAdded" runat="server" CssClass="dateField" onkeydown='return allowBackSpaceForDates(event,this)' Text='<%# Eval("DateAdded") %>'></asp:TextBox>
     </ItemTemplate>
 </asp:TemplateField>
                 <asp:TemplateField HeaderText="Discussed">
@@ -1238,7 +1245,7 @@
                                                                                                             </asp:TemplateField>
                                                                                                             <asp:TemplateField HeaderText="Deadlines">
                                                                                                                 <ItemTemplate>
-                                                                                                                    <asp:TextBox runat="server" ID="txtPDeadlines" CssClass="dateField" Placeholder="MM/DD/YYYY" Width="100px" ValidationGroup="Group1" Text='<%# Eval("PDeadlines") %>'  Enabled="true"></asp:TextBox>
+                                                                                                                    <asp:TextBox runat="server" ID="txtPDeadlines" CssClass="dateField" onkeydown='return allowBackSpaceForDates(event,this)' Placeholder="MM/DD/YYYY" Width="100px" ValidationGroup="Group1" Text='<%# Eval("PDeadlines") %>'  Enabled="true"></asp:TextBox>
                                                                                                                     <asp:RegularExpressionValidator runat="server" ControlToValidate="txtPDeadlines" ValidationExpression="(0[1-9]|1[0-2])\/(0[1-9]|1\d|2\d|3[01])\/(19|20)\d{2}$"
                                                                                                                             ErrorMessage="*" ValidationGroup="Group1" />
                                                                                                                 </ItemTemplate>
@@ -1314,7 +1321,7 @@
                                                                                                             </asp:TemplateField>
                                                                                                             <asp:TemplateField HeaderText="Deadlines">
                                                                                                                 <ItemTemplate>
-                                                                                                                    <asp:TextBox runat="server" ID="txtCDeadlines" CssClass="dateField" Placeholder="MM/DD/YYYY" Width="100px" Text='<%# Eval("CDeadlines") %>' ></asp:TextBox>
+                                                                                                                    <asp:TextBox runat="server" ID="txtCDeadlines" CssClass="dateField" onkeydown='return allowBackSpaceForDates(event,this)' Placeholder="MM/DD/YYYY" Width="100px" Text='<%# Eval("CDeadlines") %>' ></asp:TextBox>
                                                                                                                     <asp:RegularExpressionValidator runat="server" ControlToValidate="txtCDeadlines" ValidationExpression="(0[1-9]|1[0-2])\/(0[1-9]|1\d|2\d|3[01])\/(19|20)\d{2}$"
                                                                                                                             ErrorMessage="*" ValidationGroup="Group1" />
                                                                                                                 </ItemTemplate>
@@ -1826,7 +1833,7 @@
                                                                                                             </asp:TemplateField>
                                                                                                             <asp:TemplateField HeaderText="Deadlines">
                                                                                                                 <ItemTemplate>
-                                                                                                                    <asp:TextBox runat="server" ID="txtPDeadlinesEdit" CssClass="dateField" Placeholder="MM/DD/YYYY" Width="100px" Text='<%# Eval("PDeadlinesEdit") %>' Enabled="true"></asp:TextBox>
+                                                                                                                    <asp:TextBox runat="server" ID="txtPDeadlinesEdit" CssClass="dateField" onkeydown='return allowBackSpaceForDates(event,this)' Placeholder="MM/DD/YYYY" Width="100px" Text='<%# Eval("PDeadlinesEdit") %>' Enabled="true"></asp:TextBox>
                                                                                                                     <asp:RegularExpressionValidator runat="server" ControlToValidate="txtPDeadlinesEdit" ValidationExpression="(0[1-9]|1[0-2])\/(0[1-9]|1\d|2\d|3[01])\/(19|20)\d{2}$"
                                                                                                                             ErrorMessage="*" ValidationGroup="Group1" />
                                                                                                                 </ItemTemplate>
@@ -1901,7 +1908,7 @@
                                                                                                             </asp:TemplateField>
                                                                                                             <asp:TemplateField HeaderText="Deadlines">
                                                                                                                 <ItemTemplate>
-                                                                                                                    <asp:TextBox runat="server" ID="txtCDeadlinesEdit" CssClass="dateField" Placeholder="MM/DD/YYYY" Width="100px" Text='<%# Eval("CDeadlinesEdit") %>' ></asp:TextBox>
+                                                                                                                    <asp:TextBox runat="server" ID="txtCDeadlinesEdit" CssClass="dateField" onkeydown='return allowBackSpaceForDates(event,this)' Placeholder="MM/DD/YYYY" Width="100px" Text='<%# Eval("CDeadlinesEdit") %>' ></asp:TextBox>
                                                                                                                     <asp:RegularExpressionValidator runat="server" ControlToValidate="txtCDeadlinesEdit" ValidationExpression="(0[1-9]|1[0-2])\/(0[1-9]|1\d|2\d|3[01])\/(19|20)\d{2}$"
                                                                                                                             ErrorMessage="*" ValidationGroup="Group1" />
                                                                                                                 </ItemTemplate>
