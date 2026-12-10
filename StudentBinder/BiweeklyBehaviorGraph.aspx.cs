@@ -868,7 +868,16 @@ public partial class StudentBinder_BiweeklyBehaviorGraph : System.Web.UI.Page
                 }
                 ListBox1.Items.Remove(((ListItem)arraylist1[i]));
             }
-            ListBox2.SelectedIndex = -1;
+
+            if (ListBox2.Items.Count == 1)
+                ListBox2.SelectedIndex = 0;
+            else
+                ListBox2.SelectedIndex = -1;
+
+            if (ListBox1.Items.Count == 1)
+                ListBox1.SelectedIndex = 0;
+            else
+                ListBox1.SelectedIndex = -1;
         }
         else
         {
@@ -920,6 +929,8 @@ public partial class StudentBinder_BiweeklyBehaviorGraph : System.Web.UI.Page
         {
             ListBox2.Rows = ListBox2.Items.Count;
         }
+        ListBox2.SelectedIndex = -1;
+
         ScriptManager.RegisterClientScriptBlock(this, typeof(Page), Guid.NewGuid().ToString(), "disp();", true);
     }
     protected void Button3_Click(object sender, EventArgs e)
@@ -945,7 +956,15 @@ public partial class StudentBinder_BiweeklyBehaviorGraph : System.Web.UI.Page
                 }
                 ListBox2.Items.Remove(((ListItem)arraylist2[i]));
             }
-            ListBox1.SelectedIndex = -1;
+            if (ListBox2.Items.Count == 1)
+                ListBox2.SelectedIndex = 0;
+            else
+                ListBox2.SelectedIndex = -1;
+
+            if (ListBox1.Items.Count == 1)
+                ListBox1.SelectedIndex = 0;
+            else
+                ListBox1.SelectedIndex = -1;
         }
         else
         {
@@ -997,6 +1016,8 @@ public partial class StudentBinder_BiweeklyBehaviorGraph : System.Web.UI.Page
         {
             ListBox2.Rows = ListBox2.Items.Count;
         }
+        ListBox1.SelectedIndex = -1;
+
         ScriptManager.RegisterClientScriptBlock(this, typeof(Page), Guid.NewGuid().ToString(), "disp();", true);
     }
     protected void Button1_Click(object sender, EventArgs e)
