@@ -567,11 +567,13 @@ public partial class StudentBinder_BehaviourMaintanance : System.Web.UI.Page
 
                                         if (objData.IFExists("Select MeasurementId from BehaviourDetails where StudentId='" + sess.StudentId + "' and Behaviour='" + clsGeneral.convertQuotes(txtBehaviour.Text.Trim()) + "' and (ActiveInd='A' OR ActiveInd='N')") == false)
                                         {
+                                            if (!txtBehaviour.Text.Contains("@#$"))
+                                            {
 
-                                            Boolean frq = false;
-                                            Boolean due = false;
-                                            Boolean opp = false;
-                                            Boolean format = false;
+                                                Boolean frq = false;
+                                                Boolean due = false;
+                                                Boolean opp = false;
+                                                Boolean format = false;
                                             Boolean yesOrNo = false;                                            
                                             Boolean perInterval=false;
 
@@ -949,6 +951,11 @@ public partial class StudentBinder_BehaviourMaintanance : System.Web.UI.Page
                                             HiddenFieldCheckPopup.Value = "0";
                                             clearDataReset();
                                         }
+                                            else
+                                            {
+                                                tdMsg.InnerHtml = clsGeneral.failedMsg("Invalid Behavior Name: The characters '@#$' are not allowed.");
+                                            }
+                                        }
                                         else
                                         {
                                             tdMsg.InnerHtml = clsGeneral.failedMsg("Behaviour Details already exist");
@@ -958,6 +965,8 @@ public partial class StudentBinder_BehaviourMaintanance : System.Web.UI.Page
                                     {
                                         if (objData.IFExists("Select MeasurementId from BehaviourDetails where StudentId='" + sess.StudentId + "' and Behaviour='" + clsGeneral.convertQuotes(txtBehaviour.Text.Trim()) + "' and (ActiveInd='A' OR ActiveInd='N') and MeasurementId <> " + Convert.ToInt32(hdnid.Value) + " ") == false)
                                         {
+                                            if (!txtBehaviour.Text.Contains("@#$"))
+                                            {
 
                                         Boolean frq = false;
                                         Boolean due = false;
@@ -1405,6 +1414,10 @@ public partial class StudentBinder_BehaviourMaintanance : System.Web.UI.Page
                                             tdMsg.InnerHtml = clsGeneral.sucessMsg("Details updated Successfully");
                                         clearDataReset();
                                             btnSave.Text = "Save";
+                                        }
+                                        else{
+                                            tdMsg.InnerHtml = clsGeneral.failedMsg("Invalid Behavior Name: The characters '@#$' are not allowed.");
+                                        }
 
                                         }
                                         else
@@ -1445,6 +1458,8 @@ public partial class StudentBinder_BehaviourMaintanance : System.Web.UI.Page
                 {
                     if (objData.IFExists("Select MeasurementId from BehaviourDetails where StudentId='" + sess.StudentId + "' and Behaviour='" + clsGeneral.convertQuotes(txtBehaviour.Text.Trim()) + "' and (ActiveInd='A' OR ActiveInd='N') and MeasurementId <> " + Convert.ToInt32(hdnid.Value) +" ") == false)
                     {
+                        if (!txtBehaviour.Text.Contains("@#$"))
+                        {
                     if (rdoAcceleration.SelectedItem.Text == "Acceleration")
                     {
                         acceleration = true;
@@ -1503,6 +1518,10 @@ public partial class StudentBinder_BehaviourMaintanance : System.Web.UI.Page
                     cleardata();
                     clearDataReset();
                     tdMsg.InnerHtml = clsGeneral.sucessMsg("Details updated Successfully");
+                }
+                    else{
+                        tdMsg.InnerHtml = clsGeneral.failedMsg("Invalid Behavior Name: The characters '@#$' are not allowed.");
+                    }
                 }
                     else
                                         {
