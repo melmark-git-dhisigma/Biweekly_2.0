@@ -671,11 +671,21 @@
                     <td align="right" class="tdText" style="width: 6%!important">Select Groups</td>
                     <td align="right" style="color: #FF0000">
                         <span style="color: red">*</span>
-                    <td align="left" colspan="2">
+                    <td align="left">
 
                         <asp:DropDownList ID="ddlGroups" runat="server" AutoPostBack="True" CssClass="drpClass" OnSelectedIndexChanged="ddlGroups_SelectedIndexChanged">
                         </asp:DropDownList>
                     </td>
+
+                    <td align="right" class="tdText" style="width: 10%!important">
+                        <asp:Label ID="lblEmpNumber" runat="server" Text="Employee Number"></asp:Label>
+                    </td>
+                    <td align="right" class="style5" style="color: #FF0000">
+                        <span id="Span2" runat="server" style="color: red"></span>
+                    </td>
+                    <td align="left">
+                        <asp:TextBox ID="txtEmpNumber" runat="server" MaxLength="30" TabIndex="8"></asp:TextBox>
+                     </td>
                 </tr>
                 <tr>
                     <td align="right" class="tdText" style="width: 6%!important">Description</td>
