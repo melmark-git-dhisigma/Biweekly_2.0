@@ -249,9 +249,17 @@
             // Here, we assume that you want to compare the current selected student with what is stored in localStorage
             // If the studentId has changed, refresh the page or do some UI updates
     var currentStudentId = $('#hidCureentStudent').val();//document.getElementById('hidCureentStudent').value(); // This could be checked with your backend session data if necessary
-
+            //console.log("currentStudentId:" + currentStudentId); //Value comes as :currentStudentId:0     currentStudentId: stud - 1377
             // If the selected studentId doesn't match the current studentId, refresh the page
-    if (currentStudentId != 0 && currentStudentId != undefined && currentStudentId != null && currentStudentId != "" && currentStudentId > 0)
+            if (!currentStudentId || currentStudentId === "0") {
+                return;
+            }
+            currentStudentId = String(currentStudentId).trim();
+            selectedStudentId = selectedStudentId ? String(selectedStudentId).trim() : "";
+            // console.log(
+            //     "selectedStudentId: " + selectedStudentId +
+            //     "    currentStudentId: " + currentStudentId
+            // );
     if (selectedStudentId !== currentStudentId) {
         alert("This tab is no longer active. Please switch to the previous tab.");
                 //location.reload();  // Refresh the page to sync the session and the UI

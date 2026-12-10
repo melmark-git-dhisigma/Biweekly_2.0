@@ -16,7 +16,7 @@ public class ClsTestDataLog
     }
 
     public static string strPath = AppDomain.CurrentDomain.BaseDirectory;
-    public static string strLogFilePath = strPath + @"ErrorLog\DataLog\DataLog_" + DateTime.Now.ToString("yyyyMMdd") + ".txt";
+    public static string strLogFilePath = strPath + @"ErrorLog\DataLog\" + DateTime.Now.ToString("MMMM, yyyy") + "\\DataLog_" + DateTime.Now.ToString("yyyyMMdd") + ".txt";
 
 
     public void WriteToLog(string msg)
@@ -136,14 +136,18 @@ public class ClsTestDataLog
         {
             string strPath = AppDomain.CurrentDomain.BaseDirectory;
 
-            if (System.IO.File.Exists(strPath + @"ErrorLog/log_" + DateTime.Now.ToString("yyyy_MMMM") + ".txt"))
+            if (!Directory.Exists(strPath + @"ErrorLog/Errors"))
+            {
+                Directory.CreateDirectory(strPath + @"ErrorLog/Errors");
+            }
+            if (System.IO.File.Exists(strPath + @"ErrorLog/Errors/log_" + DateTime.Now.ToString("yyyy_MMMM") + ".txt"))
             {
 
             }
             else
             {
 
-                System.IO.File.Create(strPath + @"ErrorLog/log_" + DateTime.Now.ToString("yyyy_MMMM") + ".txt");
+                System.IO.File.Create(strPath + @"ErrorLog/Errors/log_" + DateTime.Now.ToString("yyyy_MMMM") + ".txt");
             }
 
         }
