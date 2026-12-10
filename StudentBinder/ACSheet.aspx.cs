@@ -3936,10 +3936,10 @@ public partial class StudentBinder_ACSheet : System.Web.UI.Page
             Loadlesson();
         }
         rbtnLsnClassTypeAc.Visible = true;
-        tdMsg1.Visible = true;
-        tdMsg2.Visible = true;
-        tdreview2.Visible = true;
-        gvAgendaItem.Visible = true;
+        //tdMsg1.Visible = true;
+        //tdMsg2.Visible = true;
+        //tdreview2.Visible = true;
+        //gvAgendaItem.Visible = true;
         ScriptManager.RegisterStartupScript(
             this,
             this.GetType(),
