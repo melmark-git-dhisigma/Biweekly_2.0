@@ -737,7 +737,17 @@
                      button1.style.display = 'block';
                      button2.style.display = 'none';
                  }
-             }
+}
+function returnNonEmptyValue(res, field) {
+    for (var i = 0; i < res.length; i++) {
+        if (res[i][field] != null && String(res[i][field]).replace(/^\s+|\s+$/g, "") !== "") {
+            return res[i][field];
+        }
+    }
+
+    return "";
+}
+
             function loadchart(sDate, eDate, sid, lid, scid, evnt, trend, ioa, cls, med, lpstatus, medno, reptype, inctype, lname) {
                 lname = lname.replace(/\*\*/g, "'");
                 var treatment = '';
@@ -1083,13 +1093,13 @@
                                 hchart6.style.display = 'block';
                             }
                             var leftmax, rightmax;
-                            leftmax = res[0].MaxScore;
-                            rightmax = res[0].MaxDummyScore;
+                            leftmax = returnNonEmptyValue(res, "MaxScore");
+                            rightmax = returnNonEmptyValue(res, "MaxDummyScore");
                             res.sort(sortByDate);
                             var secstatus = true;
                             // primary and secondary y axis start.
-                            var leftY = res[0].LeftYaxis;
-                            var rightY = res[0].RightYAxis;
+                            var leftY = returnNonEmptyValue(res, "LeftYaxis");
+                            var rightY = returnNonEmptyValue(res, "RightYAxis");
                             if (rightY == null) {
                                 secstatus = false;
                             }
@@ -2508,14 +2518,14 @@ year
                                 hchart6.style.display = 'block';
                             }
                             var leftmax, rightmax;
-                            leftmax = res[0].MaxScore;
-                            rightmax = res[0].MaxDummyScore;
+                            leftmax = returnNonEmptyValue(res, "MaxScore");
+                            rightmax = returnNonEmptyValue(res, "MaxDummyScore");
                             res.sort(sortByDate);
                             var secstatus = true;
                             // primary and secondary y axis start.
-                            var leftY = res[0].LeftYaxis;
-                            var rightY = res[0].RightYAxis;
-                            if (rightY == null) {
+                            var leftY = returnNonEmptyValue(res, "LeftYaxis");
+                            var rightY = returnNonEmptyValue(res, "RightYAxis");
+                            if (rightY == null || rightY =="") {
                                 secstatus = false;
                             }
                             // primary and secondary y axis end.
@@ -3099,14 +3109,14 @@ year
                             treatment = res[0].Treatment + '<br><br>';
 
                             var leftmax, rightmax;
-                            leftmax = res[0].MaxScore;
-                            rightmax = res[0].MaxDummyScore;
+                            leftmax = returnNonEmptyValue(res, "MaxScore");
+                            rightmax = returnNonEmptyValue(res, "MaxDummyScore");
                             res.sort(sortByDate);
                             var secstatus = true;
                             // primary and secondary y axis start.
-                            var leftY = res[0].LeftYaxis;
-                            var rightY = res[0].RightYAxis;
-                            if (rightY == null) {
+                            var leftY = returnNonEmptyValue(res, "LeftYaxis");
+                            var rightY = returnNonEmptyValue(res, "RightYAxis");
+                            if (rightY == null || rightY=="") {
                                 secstatus = false;
                             }
                             var prevRow = minumumSession(res);
