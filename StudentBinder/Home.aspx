@@ -5385,7 +5385,30 @@
 
 
         <!-- footer -->
-
+        <style>
+            .toast {
+                position: fixed;
+                top: 50px;
+                left: 35%;
+                background: #323232;
+                color: #fff;
+                padding: 10px 16px;
+                border-radius: 4px;
+                display: none;
+                z-index: 99999;
+            }
+        </style>
+        <script>
+            function showToast(message) {
+                $('#toast')
+                    .text(message)
+                    .stop(true, true)
+                    .fadeIn(200)
+                    .delay(2500)
+                    .fadeOut(400);
+            }
+        </script>
+        <div id="toast" class="toast"></div>
         <div class="clear"></div>
         <div id="footer-panel" style="">
             <table style="width: 100%">
