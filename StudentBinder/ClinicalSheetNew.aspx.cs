@@ -68,6 +68,11 @@ public partial class StudentBinder_ClinicalSheetNew : System.Web.UI.Page
 
     protected void Page_Load(object sender, EventArgs e)
     {
+		// Disable caching for this page
+        Response.Cache.SetCacheability(HttpCacheability.NoCache); // No cache at all
+        Response.Cache.SetNoStore(); // Ensures no storage of the page
+        Response.Cache.SetExpires(DateTime.Now.AddMinutes(-1)); // Set expiration in the past
+		
         sess = (clsSession)Session["UserSession"];
         Prevsess = (clsSession)Session["PreSession"];
 
