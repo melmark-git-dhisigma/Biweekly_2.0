@@ -16,7 +16,7 @@ public class ClsScoreErrorlog
     }
 
     public static string strLogPath = AppDomain.CurrentDomain.BaseDirectory;
-    public static string strScoreLogFilePath = strLogPath + @"ErrorLog\ScoreLog\Scorelog_" + DateTime.Now.ToString("yyyyMMdd") + ".csv";
+    public static string strScoreLogFilePath = strLogPath + @"ErrorLog\ScoreLog\" + DateTime.Now.ToString("MMMM, yyyy") + "\\Scorelog_" + DateTime.Now.ToString("yyyyMMdd") + ".csv";
 
 
     public void WriteToLog(string msg)
