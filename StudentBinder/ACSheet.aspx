@@ -1353,7 +1353,7 @@
                                                             </tr>
                                                             <tr>
                                                                 <td colspan="3" style="text-align: center;">
-                                                                    <asp:Button ID="btnSave" runat="server" CssClass="NFButton" OnClick="Save_Click" OnClientClick="return validatePersonSelection() && scrollToTop(this);" Text="Save" Visible="true" />
+                                                                    <asp:Button ID="btnSave" runat="server" CssClass="NFButton" OnClick="Save_Click" OnClientClick="return scrollToTop(this);" Text="Save" Visible="true" />
                                                                 </td>
                                                             </tr>
                                                         </table>
