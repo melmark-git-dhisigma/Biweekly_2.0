@@ -1296,7 +1296,7 @@ public partial class Admin_UserCreate : System.Web.UI.Page
         else
         {
             flag = true;
-            divMessage.InnerHtml = clsGeneral.sucessMsg("Please select Group");
+            divMessage.InnerHtml = clsGeneral.warningMsg("Please select Group");
             ScriptManager.RegisterStartupScript(this, GetType(), "enableButtonScript", "enableButton();", true);
             ScriptManager.RegisterClientScriptBlock(this, typeof(System.Web.UI.Page), Guid.NewGuid().ToString(), "$(document).ready(function(){popPrompts();});", true);
 
