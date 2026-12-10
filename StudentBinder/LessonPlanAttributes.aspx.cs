@@ -446,8 +446,11 @@ public partial class StudentBinder_LessonPlanNew : System.Web.UI.Page
                                             string[] splitVal = createVal.Split(' ');
                                             createVal = DateTime.Parse(splitVal[0]).ToString("MM/dd/yyyy").Replace('-', '/');
 
+                                            if (!string.IsNullOrWhiteSpace(modifiedVal))
+                                            {
                                             string[] splitmodifidonVal = modifiedVal.Split(' ');
                                             modifiedVal = DateTime.Parse(splitmodifidonVal[0]).ToString("MM/dd/yyyy").Replace('-', '/');
+                                            }
                                             tdReasonNew.InnerHtml += "<tr><td>" + modifiedVal + "</td>";
                                             tdReasonNew.InnerHtml += "<td>(Reason: " + reason + ")</td></tr>";
                                         }
@@ -465,9 +468,11 @@ public partial class StudentBinder_LessonPlanNew : System.Web.UI.Page
 
                                             string[] splitVal = createVal.Split(' ');
                                             createVal = DateTime.Parse(splitVal[0]).ToString("MM/dd/yyyy").Replace('-', '/');
-
+                                            if (!string.IsNullOrWhiteSpace(modifiedVal))
+                                            {
                                             string[] splitmodifidonVal = modifiedVal.Split(' ');
                                             modifiedVal = DateTime.Parse(splitmodifidonVal[0]).ToString("MM/dd/yyyy").Replace('-', '/');
+                                            }
                                             tdReasonNew.InnerHtml += "<tr><td>" + modifiedVal + "</td>";
                                             tdReasonNew.InnerHtml += "<td>(Reason: " + reason + ")</td></tr>";
                                         }
@@ -557,9 +562,11 @@ public partial class StudentBinder_LessonPlanNew : System.Web.UI.Page
 
                                             string[] splitVal = createVal.Split(' ');
                                             createVal = DateTime.Parse(splitVal[0]).ToString("MM/dd/yyyy").Replace('-', '/');
-
+                                            if (!string.IsNullOrWhiteSpace(modifiedVal))
+                                            {
                                                     string[] splitmodifidonVal = modifiedVal.Split(' ');
                                                     modifiedVal = DateTime.Parse(splitmodifidonVal[0]).ToString("MM/dd/yyyy").Replace('-', '/');
+                                            }
                                                     tdReasonNew.InnerHtml += "<tr><td>" + modifiedVal + "</td>";
                                             tdReasonNew.InnerHtml += "<td>(Reason: " + reason + ")</td></tr>";
                                         }
