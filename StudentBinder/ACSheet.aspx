@@ -103,7 +103,10 @@
                 .datepicker({
                     dateFormat: "mm/dd/yy",
                     changeMonth: true,
-                    changeYear: true
+                    changeYear: true,
+                    onSelect: function () {
+                        sessionStorage.setItem("coversheetDirty", "true");
+                    }
                 });
         });
     }
@@ -168,6 +171,7 @@
             if (!multiClickExport) {
                 multiClickExport = true;
                 btn.style.opacity = '0.5';
+                sessionStorage.setItem("coversheetDirty", "false");
                 $('#fullContents').fadeOut('fast');
                 $('#overlay').fadeIn('fast');
                 $('.loading').fadeIn('fast');
@@ -275,6 +279,7 @@
                     multiClickSave = true;
                     btn.style.opacity = '0.5';
                 }
+                sessionStorage.setItem("coversheetDirty", "false");
                 return result;
             }
             return false;
@@ -297,6 +302,7 @@
                 var flag;
                 flag = confirm("Are you sure you want to delete this coversheet?");
                 if (flag) {
+                    sessionStorage.setItem("coversheetDirty", "false");
                     multiClickDelete = true;
                     btn.style.opacity = '0.5';
                 }
@@ -514,12 +520,34 @@
         }
         
 
+        document.addEventListener("input", function (e) {
+            if (e.target.matches("input:not([type='radio']), textarea, select")) {
+                sessionStorage.setItem("coversheetDirty", "true");
+            }
+        });
         function showLoaderRbtn() {
             ShowLoader();
             var hdn = document.getElementById('<%= HiddenFieldRbtn.ClientID %>');
+
+           if (sessionStorage.getItem("coversheetDirty") === "true") {
+               if (confirm("Your recent changes are not saved. Are you sure you want to continue?")) {
+                   ignoreDirtyCheck = true;
+                   sessionStorage.setItem("coversheetDirty", "false");
+                   ShowLoader();
             hdn.value = '1';
+                   return true;
         }
-       
+               else {
+                   return false;
+               }
+           }
+           else {
+               ShowLoader();
+               hdn.value = '1';
+               return true;
+           }
+        }
+
     </script>
 
 
@@ -652,7 +680,7 @@
                         <tr>
                                 <td class="auto-style4" rowspan="2">
                                 <asp:RadioButtonList ID="rbtnLsnClassTypeAc" runat="server" AutoPostBack="true" 
-                                    onchange="showLoaderRbtn();" Width="222px" RepeatDirection="Horizontal" RepeatLayout="Flow">
+                                    onclick="return showLoaderRbtn();" Width="222px" RepeatDirection="Horizontal" RepeatLayout="Flow">
                                     <asp:ListItem Value="Day">Day</asp:ListItem>
                                     <asp:ListItem Value="Residence">Residence</asp:ListItem>
                                     <asp:ListItem Value="Day,Residence" Selected="True">Both</asp:ListItem>
@@ -2117,7 +2145,10 @@
                             dateFormat: "mm/dd/yy",
                             changeMonth: true,
                             changeYear: true,
-                            showAnim: ""
+                            showAnim: "",
+                            onSelect: function () {
+                                sessionStorage.setItem("coversheetDirty", "true");
+                            }
                         })
                         .off("click") 
                         .on("click", function () {
@@ -2597,6 +2628,7 @@
              })();
 
              function ShowWaiting() {
+                 sessionStorage.setItem("coversheetDirty", "false");
                  ShowLoader();
                  $('#newoverlay').fadeIn('fast');         // Gray overlay
                  $('.newloader').fadeIn('fast');         // Loader
