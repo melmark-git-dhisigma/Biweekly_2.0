@@ -212,6 +212,7 @@
         }
 
         function txtfree() {
+            window.parent.showToast('Remember to click Save or Update');
             $('#FreetextPopup').animate({ top: "-300%" }, function () {
                 $('#overlay').fadeOut('slow');
             });
