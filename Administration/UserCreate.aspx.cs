@@ -320,6 +320,7 @@ public partial class Admin_UserCreate : System.Web.UI.Page
                     btnReset.Visible = false;
                 }else
                 {
+                    LBpwrest.Text = "";
                     btnReset.Visible = true;
                 }
 
