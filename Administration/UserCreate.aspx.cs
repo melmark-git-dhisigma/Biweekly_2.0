@@ -268,7 +268,7 @@ public partial class Admin_UserCreate : System.Web.UI.Page
         string strQuery = "SELECT  usr.UserFName, usr.UserLName, usr.UserNo,convert(varchar(50), usr.Login) as login, convert(varchar(50), usr.Password) as password,usr.Gender,usr.Position, usr.ManagerId,   " +
                           "usr.CreatedBy, usr.CreatedOn, Adr.AddressLine1, Adr.AddressLine2, Adr.AddressLine3, Adr.Country, Adr.State,  " +
                           "Adr.City, Adr.Zip, Adr.HomePhone, Adr.Mobile, Adr.Email, Adr.CreatedBy AS Expr1, Adr.CreatedOn AS Expr2 ,  " +
-                          "Adr.ModifiedBy, Adr.ModifiedOn  ,Adr.AddressId as AddId ,CONVERT(varchar,Password) as password, usr.UserEmail as UsrEmail " +
+                          "Adr.ModifiedBy, Adr.ModifiedOn  ,Adr.AddressId as AddId ,CONVERT(varchar,Password) as password, usr.UserEmail as UsrEmail, usr.EmpNumber as EmpNumber  " +
                "FROM      [User] usr LEFT JOIN Address Adr " +
                "ON        usr.AddressId = Adr.AddressId " +
                "where     usr.UserId=" + intUserId + " ";
@@ -294,6 +294,7 @@ public partial class Admin_UserCreate : System.Web.UI.Page
                 ddlGender.Text = Dt.Rows[0]["Gender"].ToString().Trim();
                 ddlCountry.SelectedValue = Dt.Rows[0]["Country"].ToString().Trim();
                 txtEmail2.Text = Dt.Rows[0]["UsrEmail"].ToString().Trim();
+                txtEmpNumber.Text = Dt.Rows[0]["EmpNumber"].ToString().Trim();
                 try
                 {
                     objData.ReturnDropDown("SELECT LookupId as Id,LookupName as Name from LookUp where ParentLookupId = " + ddlCountry.SelectedValue + " AND LookupType = 'State'", ddlState);
@@ -539,7 +540,16 @@ public partial class Admin_UserCreate : System.Web.UI.Page
                         else{
                             UsrEmailid = "";
                         }
-                        strQuery = "Insert into [User](AddressId ,SchoolId,UserNo,UserInitial,UserFName ,UserLName ,Login ,Position,Gender,Password ,ManagerId, ActiveInd ,CreatedBy ,CreatedOn,ModifiedBy ,ModifiedOn, UserEmail) values(" + intAddressId + ", " + intSchoolId + ", '" + clsGeneral.convertQuotes(txtUserNo.Text.Trim()) + "','" + clsGeneral.convertQuotes(txtUserNo.Text.Trim()) + "', '" + clsGeneral.convertQuotes(txtFirstName.Text.Trim()) + "', '" + clsGeneral.convertQuotes(txtLastName.Text.Trim()) + "',convert(varbinary(80), '" + clsGeneral.convertQuotes(txtLogin.Text.Trim()) + "'),'" + txtposition.Text.Trim() + "','" + ddlGender.SelectedItem.Text + "',convert(varbinary(80),'" + txtPassword.Text.Trim() + "'), " + 0 + ",'A' ," + sess.LoginId + ",(SELECT Convert(Varchar,getdate(),100)),'" + sess.LoginId + "' ,(SELECT Convert(Varchar,getdate(),100)),'"+ UsrEmailid +"')";
+                        string EmpNumber = "";
+                        if ((txtEmpNumber.Text != null) && (txtEmpNumber.Text != ""))
+                        {
+                            EmpNumber = txtEmpNumber.Text;
+                        }
+                        else
+                        {
+                            EmpNumber = "";
+                        }
+                        strQuery = "Insert into [User](AddressId ,SchoolId,UserNo,UserInitial,UserFName ,UserLName ,Login ,Position,Gender,Password ,ManagerId, ActiveInd ,CreatedBy ,CreatedOn,ModifiedBy ,ModifiedOn, UserEmail, EmpNumber) values(" + intAddressId + ", " + intSchoolId + ", '" + clsGeneral.convertQuotes(txtUserNo.Text.Trim()) + "','" + clsGeneral.convertQuotes(txtUserNo.Text.Trim()) + "', '" + clsGeneral.convertQuotes(txtFirstName.Text.Trim()) + "', '" + clsGeneral.convertQuotes(txtLastName.Text.Trim()) + "',convert(varbinary(80), '" + clsGeneral.convertQuotes(txtLogin.Text.Trim()) + "'),'" + txtposition.Text.Trim() + "','" + ddlGender.SelectedItem.Text + "',convert(varbinary(80),'" + txtPassword.Text.Trim() + "'), " + 0 + ",'A' ," + sess.LoginId + ",(SELECT Convert(Varchar,getdate(),100)),'" + sess.LoginId + "' ,(SELECT Convert(Varchar,getdate(),100)),'"+ UsrEmailid +"','"+ EmpNumber +"')";
                         intUserId = objData.ExecuteWithScopeandConnection(strQuery, con, Trans);
                         Save(intUserId, con, Trans);
                         SaveClass(intUserId, con, Trans);
@@ -682,7 +692,16 @@ public partial class Admin_UserCreate : System.Web.UI.Page
                 {
                     UsrEmailid = "";
                 }
-                strQuery = "Update [User] Set AddressId='" + addressUpdateId + "' , SchoolId='" + intSchoolId + "' , UserNo='" + clsGeneral.convertQuotes(txtUserNo.Text.Trim()) + "' ,UserInitial='" + clsGeneral.convertQuotes(txtUserNo.Text.Trim()) + "',UserFname='" + clsGeneral.convertQuotes(txtFirstName.Text.Trim()) + "' ,UserLname='" + clsGeneral.convertQuotes(txtLastName.Text.Trim()) + "', Login= convert(varbinary(80),'" + clsGeneral.convertQuotes(txtLogin.Text.Trim()) + "'), Gender = '" + ddlGender.Text.Trim() + "',Position='" + txtposition.Text.Trim() + "', ManagerId='" + 0 + "' ,ModifiedBy='" + sess.LoginId + "' ,ModifiedOn= (SELECT Convert(Varchar,getdate(),100)), UserEmail='" + UsrEmailid + "'  where UserId=" + intUserId + "";
+                string EmpNumber = "";
+                if ((txtEmpNumber.Text != null) && (txtEmpNumber.Text != ""))
+                {
+                    EmpNumber = txtEmpNumber.Text;
+                }
+                else
+                {
+                    EmpNumber = "";
+                }
+                strQuery = "Update [User] Set AddressId='" + addressUpdateId + "' , SchoolId='" + intSchoolId + "' , UserNo='" + clsGeneral.convertQuotes(txtUserNo.Text.Trim()) + "' ,UserInitial='" + clsGeneral.convertQuotes(txtUserNo.Text.Trim()) + "',UserFname='" + clsGeneral.convertQuotes(txtFirstName.Text.Trim()) + "' ,UserLname='" + clsGeneral.convertQuotes(txtLastName.Text.Trim()) + "', Login= convert(varbinary(80),'" + clsGeneral.convertQuotes(txtLogin.Text.Trim()) + "'), Gender = '" + ddlGender.Text.Trim() + "',Position='" + txtposition.Text.Trim() + "', ManagerId='" + 0 + "' ,ModifiedBy='" + sess.LoginId + "' ,ModifiedOn= (SELECT Convert(Varchar,getdate(),100)), UserEmail='" + UsrEmailid + "', EmpNumber='" + EmpNumber + "'  where UserId=" + intUserId + "";
                 updateCode = Convert.ToBoolean(objData.Execute(strQuery));
                 updateclass(intUserId);
                 UpdateRole(intUserId);
@@ -1188,11 +1207,9 @@ public partial class Admin_UserCreate : System.Web.UI.Page
                     if (ext.ToLower() == ".csv")
                     {
                         clsData objData = new clsData();
-                        CSVPraser csv = new CSVPraser(',');
-                        csv.HasFieldsEnclosedInQuotes = true;
                         List<string> FileParseError = null;
                         Stream file = fileBulk.FileContent;
-                        var ListData = csv.CSVToObject<InputData>(file, ",", out FileParseError);
+                        var ListData = CSVParserHelper.CSVToObjectFixed<InputData>(file, ",", out FileParseError);
                         if (FileParseError.Count == 0)
                         {
                             foreach (var item in ListData)
@@ -1344,6 +1361,8 @@ public partial class Admin_UserCreate : System.Web.UI.Page
         public string LastName { get; set; }
         public string LogonName { get; set; }
         public string Title { get; set; }
+        public string UserEmail { get; set; }
+        public string EmpNumber { get; set; }
 
         private Dictionary<string, List<string>> getdictionaryData(List<string> Headers, List<string> SplitData)
         {
@@ -1389,8 +1408,8 @@ public partial class Admin_UserCreate : System.Web.UI.Page
                     string strQuery = " Insert into Address(AddressLine1 ,AddressLine2 ,AddressLine3 ,City ,State ,Country ,Zip ,HomePhone ,Mobile ,Email ,CreatedBy ,CreatedOn ,ModifiedBy ,ModifiedOn) Values(' ','','','','" + 0 + "','" + 0 + "','','','' ,'' ,'" + sess.LoginId + "' ,(SELECT Convert(Varchar,getdate(),100)) ,'" + sess.LoginId + "' ,(SELECT Convert(Varchar,getdate(),100)) )";
                     AddressId = objData.ExecuteWithScopeandConnection(strQuery, con, Trans);
 
-                    string strQry = "INSERT INTO [User] (AddressId, SchoolId, UserNo, UserInitial, UserFName, UserLName, Gender, Login, Password, ManagerId, EffStartDate, EffEndDate, ActiveInd,ImageURL, Position, CreatedBy, CreatedOn, ModifiedBy, ModifiedOn)";
-                    strQry += "VALUES (" + AddressId + "," + sess.SchoolId + ",'new','new','" + clsGeneral.convertQuotes(FirstName.Trim()) + "','" + clsGeneral.convertQuotes(LastName.Trim()) + "','null',CONVERT(varbinary(80), '" + clsGeneral.convertQuotes(LogonName) + "'),CONVERT(varbinary(80), '" + clsGeneral.convertQuotes(LogonName) + "')," + 0 + ",null,null,'A',' ',' " + clsGeneral.convertQuotes(Title) + "'," + sess.LoginId + ",(SELECT Convert(Varchar,getdate(),100))," + sess.LoginId + ",(SELECT Convert(Varchar,getdate(),100)))";
+                    string strQry = "INSERT INTO [User] (AddressId, SchoolId, UserNo, UserInitial, UserFName, UserLName, Gender, Login, Password, ManagerId, EffStartDate, EffEndDate, ActiveInd,ImageURL, Position, CreatedBy, CreatedOn, ModifiedBy, ModifiedOn, UserEmail, EmpNumber)";
+                    strQry += "VALUES (" + AddressId + "," + sess.SchoolId + ",'new','new','" + clsGeneral.convertQuotes(FirstName.Trim()) + "','" + clsGeneral.convertQuotes(LastName.Trim()) + "','null',CONVERT(varbinary(80), '" + clsGeneral.convertQuotes(LogonName) + "'),CONVERT(varbinary(80), '" + clsGeneral.convertQuotes(LogonName) + "')," + 0 + ",null,null,'A',' ',' " + clsGeneral.convertQuotes(Title) + "'," + sess.LoginId + ",(SELECT Convert(Varchar,getdate(),100))," + sess.LoginId + ",(SELECT Convert(Varchar,getdate(),100)), '" + clsGeneral.convertQuotes(UserEmail) + "', '" + clsGeneral.convertQuotes(EmpNumber) + "')";
                     User_Id = objData.ExecuteWithScopeandConnection(strQry, con, Trans);
 
                     strQuery = "Insert into UserRoleGroup(SchoolId,UserRoleGroupDesc,UserId,RoleGroupId,EffStartDate,ActiveInd,CreatedBy,CreatedOn,ModifiedBy,ModifiedOn) ";
