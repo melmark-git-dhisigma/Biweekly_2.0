@@ -526,7 +526,6 @@
             }
         });
         function showLoaderRbtn() {
-            ShowLoader();
             var hdn = document.getElementById('<%= HiddenFieldRbtn.ClientID %>');
 
            if (sessionStorage.getItem("coversheetDirty") === "true") {
