@@ -3049,90 +3049,90 @@ public partial class Home : System.Web.UI.Page
                     DataTable dt = new DataTable();
                     string temp = "";
                     int counter = 0;
-                    string sqlStr = "select ST.StudentLname+' '+ST.StudentFname AS Name,LP.LessonPlanName,EVT.Set_MoveUp,EVT.Set_MoveDown,EVT.Step_MoveUp,EVT.Step_MoveDown,EVT.Prompt_MoveUp," +
-                        "EVT.Prompt_MoveDown,EVT.IOAEvntStatus,EVT.MultiTchrEvntStatus from StdtSessEvent EVT inner join LessonPlan LP on EVT.LessonPlanId=LP.LessonPlanId inner join Student ST on EVT.StudentId=ST.StudentId";
-                    dt = obj.ReturnDataTable(sqlStr, true);
-                    foreach (DataRow dr in dt.Rows)
-                    {
-                        if (dr["Set_MoveUp"].ToString() == "true")
-                        {
-                            if (dr["IOAEvntStatus"].ToString() == "true")
-                            {
-                                temp += dr["Name"].ToString() + "," + dr["LessonPlanName"].ToString() + ",IOA Required,Set MoveUp" + ",,";
-                                counter++;
-                            }
-                            if (dr["MultiTchrEvntStatus"].ToString() == "true")
-                            {
-                                temp += dr["Name"].ToString() + "," + dr["LessonPlanName"].ToString() + ",Multi-Teacher Required,Set MoveUp" + ",,";
-                                counter++;
-                            }
-                        }
-                        if (dr["Set_MoveDown"].ToString() == "true")
-                        {
-                            if (dr["IOAEvntStatus"].ToString() == "true")
-                            {
-                                temp += dr["Name"].ToString() + "," + dr["LessonPlanName"].ToString() + ",IOA Required,Set MoveDown" + ",,";
-                                counter++;
-                            }
-                            if (dr["MultiTchrEvntStatus"].ToString() == "true")
-                            {
-                                temp += dr["Name"].ToString() + "," + dr["LessonPlanName"].ToString() + ",Multi-Teacher Required,Set MoveDown" + ",,";
-                                counter++;
-                            }
-                        }
-                        if (dr["Step_MoveUp"].ToString() == "true")
-                        {
-                            if (dr["IOAEvntStatus"].ToString() == "true")
-                            {
-                                temp += dr["Name"].ToString() + "," + dr["LessonPlanName"].ToString() + ",IOA Required,Step MoveUp" + ",,";
-                                counter++;
-                            }
-                            if (dr["MultiTchrEvntStatus"].ToString() == "true")
-                            {
-                                temp += dr["Name"].ToString() + "," + dr["LessonPlanName"].ToString() + ",Multi-Teacher Required,Step MoveUp" + ",,";
-                                counter++;
-                            }
-                        }
-                        if (dr["Step_MoveDown"].ToString() == "true")
-                        {
-                            if (dr["IOAEvntStatus"].ToString() == "true")
-                            {
-                                temp += dr["Name"].ToString() + "," + dr["LessonPlanName"].ToString() + ",IOA Required,Step MoveDown" + ",,";
-                                counter++;
-                            }
-                            if (dr["MultiTchrEvntStatus"].ToString() == "true")
-                            {
-                                temp += dr["Name"].ToString() + "," + dr["LessonPlanName"].ToString() + ",Multi-Teacher Required,Step MoveDown" + ",,";
-                                counter++;
-                            }
-                        }
-                        if (dr["Prompt_MoveUp"].ToString() == "true")
-                        {
-                            if (dr["IOAEvntStatus"].ToString() == "true")
-                            {
-                                temp += dr["Name"].ToString() + "," + dr["LessonPlanName"].ToString() + ",IOA Required,Prompt MoveUp" + ",,";
-                                counter++;
-                            }
-                            if (dr["MultiTchrEvntStatus"].ToString() == "true")
-                            {
-                                temp += dr["Name"].ToString() + "," + dr["LessonPlanName"].ToString() + ",Multi-Teacher Required,Prompt MoveUp" + ",,";
-                                counter++;
-                            }
-                        }
-                        if (dr["Prompt_MoveDown"].ToString() == "true")
-                        {
-                            if (dr["IOAEvntStatus"].ToString() == "true")
-                            {
-                                temp += dr["Name"].ToString() + "," + dr["LessonPlanName"].ToString() + ",IOA Required,Prompt MoveDown" + ",,";
-                                counter++;
-                            }
-                            if (dr["MultiTchrEvntStatus"].ToString() == "true")
-                            {
-                                temp += dr["Name"].ToString() + "," + dr["LessonPlanName"].ToString() + ",Multi-Teacher Required,Prompt MoveDown" + ",,";
-                                counter++;
-                            }
-                        }
-                    }
+                    //string sqlStr = "select ST.StudentLname+' '+ST.StudentFname AS Name,LP.LessonPlanName,EVT.Set_MoveUp,EVT.Set_MoveDown,EVT.Step_MoveUp,EVT.Step_MoveDown,EVT.Prompt_MoveUp," +
+                    //    "EVT.Prompt_MoveDown,EVT.IOAEvntStatus,EVT.MultiTchrEvntStatus from StdtSessEvent EVT inner join LessonPlan LP on EVT.LessonPlanId=LP.LessonPlanId inner join Student ST on EVT.StudentId=ST.StudentId";
+                    //dt = obj.ReturnDataTable(sqlStr, true);
+                    //foreach (DataRow dr in dt.Rows)
+                    //{
+                    //    if (dr["Set_MoveUp"].ToString() == "true")
+                    //    {
+                    //        if (dr["IOAEvntStatus"].ToString() == "true")
+                    //        {
+                    //            temp += dr["Name"].ToString() + "," + dr["LessonPlanName"].ToString() + ",IOA Required,Set MoveUp" + ",,";
+                    //            counter++;
+                    //        }
+                    //        if (dr["MultiTchrEvntStatus"].ToString() == "true")
+                    //        {
+                    //            temp += dr["Name"].ToString() + "," + dr["LessonPlanName"].ToString() + ",Multi-Teacher Required,Set MoveUp" + ",,";
+                    //            counter++;
+                    //        }
+                    //    }
+                    //    if (dr["Set_MoveDown"].ToString() == "true")
+                    //    {
+                    //        if (dr["IOAEvntStatus"].ToString() == "true")
+                    //        {
+                    //            temp += dr["Name"].ToString() + "," + dr["LessonPlanName"].ToString() + ",IOA Required,Set MoveDown" + ",,";
+                    //            counter++;
+                    //        }
+                    //        if (dr["MultiTchrEvntStatus"].ToString() == "true")
+                    //        {
+                    //            temp += dr["Name"].ToString() + "," + dr["LessonPlanName"].ToString() + ",Multi-Teacher Required,Set MoveDown" + ",,";
+                    //            counter++;
+                    //        }
+                    //    }
+                    //    if (dr["Step_MoveUp"].ToString() == "true")
+                    //    {
+                    //        if (dr["IOAEvntStatus"].ToString() == "true")
+                    //        {
+                    //            temp += dr["Name"].ToString() + "," + dr["LessonPlanName"].ToString() + ",IOA Required,Step MoveUp" + ",,";
+                    //            counter++;
+                    //        }
+                    //        if (dr["MultiTchrEvntStatus"].ToString() == "true")
+                    //        {
+                    //            temp += dr["Name"].ToString() + "," + dr["LessonPlanName"].ToString() + ",Multi-Teacher Required,Step MoveUp" + ",,";
+                    //            counter++;
+                    //        }
+                    //    }
+                    //    if (dr["Step_MoveDown"].ToString() == "true")
+                    //    {
+                    //        if (dr["IOAEvntStatus"].ToString() == "true")
+                    //        {
+                    //            temp += dr["Name"].ToString() + "," + dr["LessonPlanName"].ToString() + ",IOA Required,Step MoveDown" + ",,";
+                    //            counter++;
+                    //        }
+                    //        if (dr["MultiTchrEvntStatus"].ToString() == "true")
+                    //        {
+                    //            temp += dr["Name"].ToString() + "," + dr["LessonPlanName"].ToString() + ",Multi-Teacher Required,Step MoveDown" + ",,";
+                    //            counter++;
+                    //        }
+                    //    }
+                    //    if (dr["Prompt_MoveUp"].ToString() == "true")
+                    //    {
+                    //        if (dr["IOAEvntStatus"].ToString() == "true")
+                    //        {
+                    //            temp += dr["Name"].ToString() + "," + dr["LessonPlanName"].ToString() + ",IOA Required,Prompt MoveUp" + ",,";
+                    //            counter++;
+                    //        }
+                    //        if (dr["MultiTchrEvntStatus"].ToString() == "true")
+                    //        {
+                    //            temp += dr["Name"].ToString() + "," + dr["LessonPlanName"].ToString() + ",Multi-Teacher Required,Prompt MoveUp" + ",,";
+                    //            counter++;
+                    //        }
+                    //    }
+                    //    if (dr["Prompt_MoveDown"].ToString() == "true")
+                    //    {
+                    //        if (dr["IOAEvntStatus"].ToString() == "true")
+                    //        {
+                    //            temp += dr["Name"].ToString() + "," + dr["LessonPlanName"].ToString() + ",IOA Required,Prompt MoveDown" + ",,";
+                    //            counter++;
+                    //        }
+                    //        if (dr["MultiTchrEvntStatus"].ToString() == "true")
+                    //        {
+                    //            temp += dr["Name"].ToString() + "," + dr["LessonPlanName"].ToString() + ",Multi-Teacher Required,Prompt MoveDown" + ",,";
+                    //            counter++;
+                    //        }
+                    //    }
+                    //}
                     string alarmQry = "select BehaviorReminder.BehaviourReminderId,BehaviorReminder.BehaviourCalcId,BehaviourDetails.Behaviour,BehaviourCalc.Date,BehaviourCalc.StartTime," +
                         "Student.StudentFname+' '+Student.StudentLname as 'StudentName',BehaviourCalc.IOAFlag,[User].UserLName,BehaviourCalc.EndTime  from BehaviorReminder inner join BehaviourCalc on " +
                         "BehaviorReminder.BehaviourCalcId=BehaviourCalc.BehaviourCalcId inner join BehaviourDetails on BehaviourDetails.MeasurementId=BehaviourCalc.MeasurmentId" +
