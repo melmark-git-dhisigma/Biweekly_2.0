@@ -13,6 +13,10 @@ using System.Diagnostics;
 using System.IO;
 using System.Data.SqlClient;
 using System.Drawing;
+using NPOI.SS.UserModel;
+using NPOI.XSSF.UserModel;
+using NPOI.HSSF.UserModel;
+using NPOI.SS.Util;
 
 public partial class StudentBinder_ProgressSummaryReportClinical : System.Web.UI.Page
 {
@@ -300,7 +304,9 @@ public partial class StudentBinder_ProgressSummaryReportClinical : System.Web.UI
     public void ClassicLoadBehaviors()
     {
         DataSet ds = LoadDataHighchart();
-        if (ds != null)
+        int tableCount = ds.Tables.Count;
+        int rowCount = ds.Tables[0].Rows.Count;
+        if (ds != null && rowCount>0)
         {
 
             clslist.DataSource = ds;
@@ -309,7 +315,7 @@ public partial class StudentBinder_ProgressSummaryReportClinical : System.Web.UI
         else
         {
             td1.Visible = true;
-            td1.InnerHtml = clsGeneral.failedMsg("No Lesson Found.");
+            td1.InnerHtml = clsGeneral.failedMsg("No Behaviour Found.");
         }
     }
 
@@ -377,6 +383,7 @@ public partial class StudentBinder_ProgressSummaryReportClinical : System.Web.UI
                 btnExport.Visible = true;
                 if (checkhc_ssrs == false)
                 {
+ 				btnExport.Visible = false;
                 RV_ExcelReport.Visible = true;
                 GenerateReport();
             }
@@ -403,23 +410,550 @@ public partial class StudentBinder_ProgressSummaryReportClinical : System.Web.UI
         return;
     }
 
+
+    protected void ExportExcel()
+    {
+            sess = (clsSession)Session["UserSession"];
+
+        IWorkbook workbook = new XSSFWorkbook();
+
+        ISheet sheet = workbook.CreateSheet("Clinical Report");
+
+        // ==========================================
+        // Header Style
+        // ==========================================
+
+        ICellStyle headerStyle = workbook.CreateCellStyle();
+
+        headerStyle.Alignment =
+            HorizontalAlignment.Center;
+
+        headerStyle.VerticalAlignment =
+            VerticalAlignment.Center;
+
+        IFont headerFont = workbook.CreateFont();
+
+        headerFont.IsBold = true;
+
+        headerStyle.SetFont(headerFont);
+
+        // ==========================================
+        // Title Style
+        // ==========================================
+
+        ICellStyle titleStyle = workbook.CreateCellStyle();
+
+        titleStyle.Alignment =
+            HorizontalAlignment.Center;
+
+        titleStyle.VerticalAlignment =
+            VerticalAlignment.Center;
+
+        titleStyle.FillForegroundColor =
+            IndexedColors.DarkBlue.Index;
+
+        titleStyle.FillPattern =
+            FillPattern.SolidForeground;
+
+        IFont titleFont = workbook.CreateFont();
+
+        titleFont.IsBold = true;
+        titleFont.FontHeightInPoints = 14;
+        titleFont.Color = IndexedColors.White.Index;
+
+        titleStyle.SetFont(titleFont);
+
+        // ==========================================
+        // Date Range
+        // ==========================================
+
+        DateTime dtst = DateTime.ParseExact(
+            txtRepStart.Text.Trim(),
+            "MM/dd/yyyy",
+            CultureInfo.InvariantCulture);
+
+        DateTime dted = DateTime.ParseExact(
+            txtrepEdate.Text.Trim(),
+            "MM/dd/yyyy",
+            CultureInfo.InvariantCulture);
+
+        string StartDate =
+            dtst.ToString("yyyy-MM-dd");
+
+        string EndDate =
+            dted.ToString("yyyy-MM-dd");
+
+        // ==========================================
+        // Column Mapping
+        // ==========================================
+
+        Dictionary<string, string> columnMap =
+            new Dictionary<string, string>()
+        {
+        { "Behvdate", "Date" },
+        { "Behvtime", "Time" },
+        { "username", "User" },
+        { "classtype", "Class Type" },
+        { "duration", "Duration" },
+        { "frequency", "Frequency" },
+        { "yesorno", "Yes/No" },
+        { "eventname", "Event Name" },
+        { "eventtype", "Event Type" }
+        };
+
+        // ==========================================
+        // Column Order
+        // ==========================================
+
+        List<string> columnOrder =
+            new List<string>()
+        {
+        "Behvdate",
+        "Behvtime",
+        "username",
+        "classtype",
+        "duration",
+        "frequency",
+        "yesorno",
+        "eventname",
+        "eventtype"
+        };
+
+        // ==========================================
+        // First Grid Start Column
+        // ==========================================
+
+        int startColumn = 0;
+
+        // ==========================================
+        // Loop DataList
+        // ==========================================
+
+        foreach (DataListItem item in dlBehavior.Items)
+        {
+            try
+            {
+                string behaviorId =
+                    (item.FindControl("BehaviorId")
+                    as Label).Text;
+
+                int frq = 0;
+                int dur = 0;
+                int yesNo = 0;
+
+                string behaviorName = "";
+
+                // ==========================================
+                // Get Behavior Settings
+                // ==========================================
+
+                string sqlStr =
+                    "SELECT Behaviour, " +
+                    "ISNULL(Frequency,0) AS IsFrequency, " +
+                    "ISNULL(Duration,0) AS IsDuration, " +
+                    "ISNULL(YesOrNo,0) AS IsYesOrNo " +
+                    "FROM BehaviourDetails " +
+                    "WHERE MeasurementId=" + behaviorId;
+
+                DataTable DT =
+                    oData.ReturnDataTable(
+                        sqlStr,
+                        false);
+
+                if (DT != null && DT.Rows.Count > 0)
+                {
+                    frq =
+                        Convert.ToInt32(
+                            DT.Rows[0]["IsFrequency"]);
+
+                    dur =
+                        Convert.ToInt32(
+                            DT.Rows[0]["IsDuration"]);
+
+                    yesNo =
+                        Convert.ToInt32(
+                            DT.Rows[0]["IsYesOrNo"]);
+
+                    behaviorName =
+                        DT.Rows[0]["Behaviour"]
+                        .ToString();
+                }
+
+                // ==========================================
+                // Get Grid Data
+                // ==========================================
+
+                DataTable dt = new DataTable();
+
+                ObjData = new clsData();
+
+                SqlConnection con = ObjData.Open();
+
+                try
+                {
+                    SqlCommand cmd =
+                        new SqlCommand(
+                            "PSR_GridData_Clinical",
+                            con);
+
+                    cmd.CommandType =
+                        CommandType.StoredProcedure;
+
+                    cmd.CommandTimeout = 600;
+
+                    cmd.Parameters.AddWithValue(
+                        "@StartDate",
+                        StartDate);
+
+                    cmd.Parameters.AddWithValue(
+                        "@EndDate",
+                        EndDate);
+
+                    cmd.Parameters.AddWithValue(
+                        "@Studentid",
+                        sess.StudentId);
+
+                    cmd.Parameters.AddWithValue(
+                        "@MeasurementId",
+                        behaviorId);
+
+                    cmd.Parameters.AddWithValue(
+                        "@TypeofClass",
+                        rbtnClassType.SelectedValue);
+
+                    SqlDataAdapter da =
+                        new SqlDataAdapter(cmd);
+
+                    da.Fill(dt);
+                }
+                finally
+                {
+                    ObjData.Close(con);
+                }
+
+                // ==========================================
+                // Get Visible Columns
+                // ==========================================
+
+                List<int> visibleColumns =
+                    new List<int>();
+
+                foreach (string dbColName
+                    in columnOrder)
+                {
+                    if (!dt.Columns.Contains(dbColName))
+                        continue;
+
+                    bool visible = true;
+
+                    if (dbColName.ToLower() ==
+                        "frequency"
+                        && frq == 0)
+                        visible = false;
+
+                    if (dbColName.ToLower() ==
+                        "duration"
+                        && dur == 0)
+                        visible = false;
+
+                    if (dbColName.ToLower() ==
+                        "yesorno"
+                        && yesNo == 0)
+                        visible = false;
+
+                    if (!visible)
+                        continue;
+
+                    visibleColumns.Add(
+                        dt.Columns[dbColName]
+                        .Ordinal);
+                }
+
+                int currentRow = 0;
+
+                // ==========================================
+                // Behavior Title
+                // ==========================================
+
+                IRow titleRow =
+                    sheet.GetRow(currentRow)
+                    ?? sheet.CreateRow(currentRow);
+
+                ICell titleCell =
+                    titleRow.CreateCell(startColumn);
+
+                titleCell.SetCellValue(
+                    behaviorName);
+
+                titleCell.CellStyle =
+                    titleStyle;
+
+                int totalColumns =
+                    visibleColumns.Count > 0
+                    ? visibleColumns.Count - 1
+                    : 0;
+
+                sheet.AddMergedRegion(
+                    new CellRangeAddress(
+                        currentRow,
+                        currentRow,
+                        startColumn,
+                        startColumn + totalColumns));
+
+                for (int i = startColumn;
+                     i <= startColumn + totalColumns;
+                     i++)
+                {
+                    ICell cell =
+                        titleRow.GetCell(i)
+                        ?? titleRow.CreateCell(i);
+
+                    cell.CellStyle =
+                        titleStyle;
+                }
+
+                currentRow++;
+
+                // ==========================================
+                // Show Headers Only If Data Exists
+                // ==========================================
+
+                if (dt.Rows.Count > 0)
+                {
+                    // ======================================
+                    // Header Row
+                    // ======================================
+
+                    IRow headerRow =
+                        sheet.GetRow(currentRow)
+                        ?? sheet.CreateRow(currentRow);
+
+                    int excelColumn =
+                        startColumn;
+
+                    foreach (string dbColName
+                        in columnOrder)
+                    {
+                        if (!dt.Columns.Contains(
+                            dbColName))
+                            continue;
+
+                        bool visible = true;
+
+                        if (dbColName.ToLower() ==
+                            "frequency"
+                            && frq == 0)
+                            visible = false;
+
+                        if (dbColName.ToLower() ==
+                            "duration"
+                            && dur == 0)
+                            visible = false;
+
+                        if (dbColName.ToLower() ==
+                            "yesorno"
+                            && yesNo == 0)
+                            visible = false;
+
+                        if (!visible)
+                            continue;
+
+                        ICell cell =
+                            headerRow.CreateCell(
+                                excelColumn);
+
+                        cell.SetCellValue(
+                            columnMap[dbColName]);
+
+                        cell.CellStyle =
+                            headerStyle;
+
+                        excelColumn++;
+                    }
+
+                    currentRow++;
+
+                    // ======================================
+                    // Data Rows
+                    // ======================================
+
+                    foreach (DataRow dr in dt.Rows)
+                    {
+                        IRow row =
+                            sheet.GetRow(currentRow)
+                            ?? sheet.CreateRow(currentRow);
+
+                        int colIndex =
+                            startColumn;
+
+                        foreach (int actualCol
+                            in visibleColumns)
+                        {
+                            string columnName =
+                                dt.Columns[actualCol]
+                                .ColumnName
+                                .ToLower();
+
+                            string value = "";
+
+                            if (dr[actualCol]
+                                != DBNull.Value)
+                            {
+                                // Date Formatting
+
+                                if (columnName ==
+                                    "behvdate")
+                                {
+                                    DateTime dateValue;
+
+                                    if (DateTime.TryParse(
+                                        dr[actualCol]
+                                        .ToString(),
+                                        out dateValue))
+                                    {
+                                        value =
+                                            dateValue
+                                            .ToString(
+                                                "MM/dd/yyyy");
+                                    }
+                                }
+
+                                // Time Formatting
+
+                                else if (columnName ==
+                                    "behvtime")
+                                {
+                                    DateTime timeValue;
+
+                                    if (DateTime.TryParse(
+                                        dr[actualCol]
+                                        .ToString(),
+                                        out timeValue))
+                                    {
+                                        value =
+                                            timeValue
+                                            .ToString(
+                                                "h:mmtt");
+                                    }
+                                    else
+                                    {
+                                        value =
+                                            dr[actualCol]
+                                            .ToString();
+                                    }
+                                }
+
+                                else
+                                {
+                                    value =
+                                        dr[actualCol]
+                                        .ToString();
+                                }
+                            }
+
+                            row.CreateCell(colIndex)
+                               .SetCellValue(value);
+
+                            colIndex++;
+                        }
+
+                        currentRow++;
+                    }
+                }
+
+                // ==========================================
+                // Auto Size Columns
+                // ==========================================
+
+                for (int i = startColumn;
+                     i < startColumn +
+                     Math.Max(visibleColumns.Count, 1);
+                     i++)
+                {
+                    sheet.AutoSizeColumn(i);
+                }
+
+                // ==========================================
+                // Move Next Grid To Right
+                // ==========================================
+
+                startColumn +=
+                    Math.Max(visibleColumns.Count, 1)
+                    + 3;
+            }
+            catch (Exception ex)
+            {
+                ClsErrorLog errlog =
+                    new ClsErrorLog();
+
+                errlog.WriteToLog(
+                    "Excel Export Error\n" +
+                    ex.ToString());
+            }
+        }
+
+        // ==========================================
+        // Export Excel
+        // ==========================================
+
+        using (MemoryStream ms =
+            new MemoryStream())
+        {
+            workbook.Write(ms);
+
+            string fileName =
+                sess.StudentName +
+                "_ClinicalProgressSummaryReport.xlsx";
+
+            Response.Clear();
+            Response.Buffer = true;
+
+            Response.ContentType =
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+            Response.AddHeader(
+                "content-disposition",
+                "attachment; filename=" +
+                Server.UrlEncode(fileName));
+
+            Response.BinaryWrite(
+                ms.ToArray());
+
+            Response.Flush();
+            Response.End();
+        }
+    }
+
     protected void btnExport_Click(object sender, ImageClickEventArgs e)
     {
-        if (highcheck.Checked == false || dlBehavior.Visible == true)//Highcharts Session View & SSRS
+        if (checkhc_ssrs == false || dlBehavior.Visible == true)//Highcharts Session View & SSRS
         {
-            sess = (clsSession)Session["UserSession"];
-            Response.Clear();
-            string filename = sess.StudentName + "_ClinicalProgressSummaryReport.xls";
-            string enCodeFileName = Server.UrlEncode(filename);
-            Response.AddHeader("content-disposition", "attachment;filename=" + enCodeFileName);
-            Response.ContentType = "application/ms-excel";
-            Response.ContentEncoding = System.Text.Encoding.Unicode;
-            Response.BinaryWrite(System.Text.Encoding.Unicode.GetPreamble());
-            System.IO.StringWriter sw = new System.IO.StringWriter();
-            System.Web.UI.HtmlTextWriter hw = new HtmlTextWriter(sw);
-            dlBehavior.RenderControl(hw);
-            Response.Write(sw.ToString());
-            Response.End();
+            //sess = (clsSession)Session["UserSession"];
+            //Response.Clear();
+            //string filename = sess.StudentName + "_ClinicalProgressSummaryReport.xls";
+            //string enCodeFileName = Server.UrlEncode(filename);
+            //Response.AddHeader("content-disposition", "attachment;filename=" + enCodeFileName);
+            //Response.ContentType = "application/ms-excel";
+            //Response.ContentEncoding = System.Text.Encoding.Unicode;
+            //Response.BinaryWrite(System.Text.Encoding.Unicode.GetPreamble());
+            //System.IO.StringWriter sw = new System.IO.StringWriter();
+            //System.Web.UI.HtmlTextWriter hw = new HtmlTextWriter(sw);
+            //dlBehavior.RenderControl(hw);
+            //Response.Write(sw.ToString());
+            //Response.End();
+            DataSet ds = LoadData();
+            int tableCount = ds.Tables.Count;
+            int rowCount = ds.Tables[0].Rows.Count;
+            if (rowCount <= 0)
+            {
+                ScriptManager.RegisterClientScriptBlock(this, typeof(Page), Guid.NewGuid().ToString(), "alert('No Data Available');", true);
+
+            }
+            else
+            {
+                Session["BehaviorData"] = ds;
+                ExportExcel();
+            }
         }
         else // Highcharts Classic View
         {
@@ -472,7 +1006,9 @@ public partial class StudentBinder_ProgressSummaryReportClinical : System.Web.UI
     public void LoadBehaviors()
     {
         DataSet ds = LoadData();
-        if (ds != null)
+        int tableCount = ds.Tables.Count;
+        int rowCount = ds.Tables[0].Rows.Count;
+        if (ds != null && rowCount>0)
         {
             dlBehavior.DataSource = ds;
             dlBehavior.DataBind();
@@ -480,7 +1016,7 @@ public partial class StudentBinder_ProgressSummaryReportClinical : System.Web.UI
         else
         {
             td1.Visible = true;
-            td1.InnerHtml = clsGeneral.failedMsg("No Lesson Found.");
+            td1.InnerHtml = clsGeneral.failedMsg("No Behaviour Found.");
         }
     }
 

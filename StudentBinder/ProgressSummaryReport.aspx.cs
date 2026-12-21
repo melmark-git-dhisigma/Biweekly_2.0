@@ -76,16 +76,18 @@ public partial class StudentBinder_ProgressSummaryReport : System.Web.UI.Page
                 if (checkhc_ssrs == false)
                 {
                 GenerateReport();
+                btnExport.Visible = false;
                 }
                 else
                 {
                     GenerateReportHighchart();
+                    btnExport.Visible = true;
                 }
                 chkStatus.Visible = false;
                 dlLesson.Visible = false;
                 td1.Visible = false;
                 tdMsg.Visible = false;
-                btnExport.Visible = true;
+                //btnExport.Visible = true;
 
             }
             else
@@ -183,6 +185,21 @@ public partial class StudentBinder_ProgressSummaryReport : System.Web.UI.Page
                                     "&StartDate=" + dtst+
                                     "&EndDate=" + dted +
                                     "&LessonID=" + LessonId;
+
+        if (string.IsNullOrWhiteSpace(LessonId))
+        {
+            tdMsg.Visible = true;
+            if (ddlLessonplan.Items.Count == 0)
+            {
+                tdMsg.InnerHtml = clsGeneral.warningMsg("No lesson plan available.");
+
+            }
+            else
+            {
+                tdMsg.InnerHtml = clsGeneral.warningMsg("Please select lesson plan.");
+            }
+            return;
+        }
 
         string LPStatus = "";
         foreach (ListItem item in chkStatus.Items)
@@ -419,7 +436,15 @@ public partial class StudentBinder_ProgressSummaryReport : System.Web.UI.Page
         else if (count == 0)
         {
             result = false;
+            if (ddlLessonplan.Items.Count == 0)
+            {
+                tdMsg.InnerHtml = clsGeneral.warningMsg("No lesson plan available");
+
+            }
+            else
+            {
             tdMsg.InnerHtml = clsGeneral.warningMsg("Please select lesson plan");
+        }
         }
 
         if (txtRepStart.Text != "")

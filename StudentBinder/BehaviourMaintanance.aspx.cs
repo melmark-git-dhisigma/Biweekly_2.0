@@ -532,7 +532,7 @@ public partial class StudentBinder_BehaviourMaintanance : System.Web.UI.Page
 
         if (sess.StudentId > 0)
         {
-            if (txtBehaviour.Text != "")
+            if (txtBehaviour.Text.Trim() != "")
             {
                 if (chkInactive.Checked != true)
                 {
