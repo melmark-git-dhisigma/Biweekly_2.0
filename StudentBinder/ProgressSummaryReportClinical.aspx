@@ -89,14 +89,16 @@
         }
         function showMessage2() {
             var checkbox = document.getElementById('<%= highcheck.ClientID %>');
-            if (checkbox.checked) {
+            var CPSRDefault = '<%= System.Configuration.ConfigurationManager.AppSettings["CPSRDefault"] %>';
+            if ((checkbox.checked == true && CPSRDefault == "SSRS") || (checkbox.checked == false && CPSRDefault == "Highchart")) {
                 $('#PSRLoadingImage').show();
             }
         }
         function showMessage3() {
             var checkbox = document.getElementById('<%= highcheck.ClientID %>');
             var dlBehavior = document.getElementById('<%= dlBehavior.ClientID %>');
-            if (checkbox.checked && !dlBehavior) {
+            var CPSRDefault = '<%= System.Configuration.ConfigurationManager.AppSettings["CPSRDefault"] %>';
+            if ((checkbox.checked && !dlBehavior && CPSRDefault == "SSRS") || (checkbox.checked == false && CPSRDefault == "Highchart" && !dlBehavior)) {
                 $('#PSRLoadingImage').show();
             }
         }

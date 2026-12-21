@@ -26,8 +26,21 @@ public partial class StudentBinder_ExcelViewReport : System.Web.UI.Page
     Dictionary<string, string> coltypedict = new Dictionary<string, string>();
     string[] columntypes = null;
     DataTable allless = new DataTable();
+    public bool checkhc_ssrs = false;
     protected void Page_Load(object sender, EventArgs e)
     {
+
+        if ((ConfigurationManager.AppSettings["ExcelDefault"].ToString() == "SSRS" && highcheck.Checked == true)
+            || (ConfigurationManager.AppSettings["ExcelDefault"].ToString() == "Highchart" && highcheck.Checked == false))
+                {
+                    checkhc_ssrs = true;
+                }
+
+        if ((ConfigurationManager.AppSettings["ExcelDefault"].ToString() == "SSRS" && highcheck.Checked == false)
+                    || (ConfigurationManager.AppSettings["ExcelDefault"].ToString() == "Highchart" && highcheck.Checked == true))
+                {
+                    checkhc_ssrs = false;
+                }
         btnExport.Visible = false;
         clsview.Visible = false;
         Gvclsdate.Visible = false;
@@ -41,7 +54,7 @@ public partial class StudentBinder_ExcelViewReport : System.Web.UI.Page
             rbtnLsnClassType.Visible = false;
             if (Validation() == true)
             {
-                if (highcheck.Checked == false)
+                if (checkhc_ssrs == false)
                 {
                     GenerateReport();
                 }

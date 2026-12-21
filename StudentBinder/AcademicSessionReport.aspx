@@ -730,7 +730,8 @@
                 var checkbox = document.getElementById('<%= highcheck.ClientID %>');
                  var button1 = document.getElementById('<%= btnsubmit.ClientID %>');
                  var button2 = document.getElementById('<%= btnsubmith.ClientID %>');
-                 if (checkbox.checked) {
+                 var SessionDefault = '<%= System.Configuration.ConfigurationManager.AppSettings["SessionDefault"] %>';
+                if ((checkbox.checked == true && SessionDefault == "SSRS")||(checkbox.checked == false && SessionDefault == "Highchart")) {
                      button1.style.display = 'none';
                      button2.style.display = 'block';
                  } else {

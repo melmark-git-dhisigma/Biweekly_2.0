@@ -84,7 +84,8 @@
         }
         function showMessage2() {
             var checkbox = document.getElementById('<%= highcheck.ClientID %>');
-            if (checkbox.checked) {
+            var ExcelDefault = '<%= System.Configuration.ConfigurationManager.AppSettings["ExcelDefault"] %>';
+            if ((checkbox.checked == true && ExcelDefault == "SSRS") || (checkbox.checked == false && ExcelDefault == "Highchart")) {
                 $('#ExcelLoadingImage').show();
             }
         }

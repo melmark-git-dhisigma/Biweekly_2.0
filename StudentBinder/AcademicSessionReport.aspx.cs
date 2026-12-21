@@ -48,6 +48,8 @@ public partial class StudentBinder_AcademicSessionReport : System.Web.UI.Page
     DataTable Dts = null;
     clsLessons oLessons;
     public bool medno = false;
+    public bool checkhc_ssrs = false;
+    public bool mcheckhc_ssrs = false;
     protected void Page_Load(object sender, EventArgs e)
     {
         try
@@ -65,6 +67,41 @@ public partial class StudentBinder_AcademicSessionReport : System.Web.UI.Page
                 //    Response.Redirect("Error.aspx?Error=You are not authorized to access this Page.Contact Program Administrator");
                 //}
             }
+            //Session
+            int pageidckh = Convert.ToInt32(Request.QueryString["pageid"].ToString());
+
+            if (pageidckh == 0)
+            { 
+                if ((ConfigurationManager.AppSettings["SessionDefault"].ToString() == "SSRS" && highcheck.Checked == true)
+                    || (ConfigurationManager.AppSettings["SessionDefault"].ToString() == "Highchart" && highcheck.Checked == false))
+                {
+                    checkhc_ssrs = true;
+                }
+
+                if ((ConfigurationManager.AppSettings["SessionDefault"].ToString() == "SSRS" && highcheck.Checked == false)
+                    || (ConfigurationManager.AppSettings["SessionDefault"].ToString() == "Highchart" && highcheck.Checked == true))
+                {
+                    checkhc_ssrs = false;
+                }
+            }
+        
+
+            //Maintennce            
+            else
+            { 
+                if ((ConfigurationManager.AppSettings["MaintenanceDefault"].ToString() == "SSRS" && Mhighcheck.Checked == true)
+                    || ConfigurationManager.AppSettings["MaintenanceDefault"].ToString() == "Highchart" && Mhighcheck.Checked == false)
+                {
+                    mcheckhc_ssrs = true;
+                }
+
+                if ((ConfigurationManager.AppSettings["MaintenanceDefault"].ToString() == "SSRS" && Mhighcheck.Checked == false)
+                    || (ConfigurationManager.AppSettings["MaintenanceDefault"].ToString() == "Highchart" && Mhighcheck.Checked == true))
+                {
+                    mcheckhc_ssrs = false;
+                }
+            }
+
             if (!IsPostBack)
             {
                 sess = (clsSession)Session["UserSession"];
@@ -293,7 +330,7 @@ public partial class StudentBinder_AcademicSessionReport : System.Web.UI.Page
 
                 else
                 {
-                    if (highcheck.Checked == false)
+                    if (checkhc_ssrs == false)
                     {
                         RV_LPReport.Visible = false;
                     }
@@ -314,7 +351,7 @@ public partial class StudentBinder_AcademicSessionReport : System.Web.UI.Page
             {
                 hfPopUpValue.Value = "false";
                 tdMsg.InnerHtml = clsGeneral.warningMsg("Please Select LessonPlan");
-                if (highcheck.Checked == true)
+                if (checkhc_ssrs == true)
                 {
                     string script = "warningmsgpop();";
                     ScriptManager.RegisterStartupScript(this, this.GetType(), "hidepopss", script, true);
@@ -335,7 +372,7 @@ public partial class StudentBinder_AcademicSessionReport : System.Web.UI.Page
             ObjData = new clsData();
             int studid = Convert.ToInt32(Request.QueryString["studid"].ToString());
             tdMsg.InnerHtml = "";
-            if (highcheck.Checked == false)
+            if (checkhc_ssrs == false)
             {
             RV_LPReport.Visible = true;
             }
@@ -429,7 +466,7 @@ public partial class StudentBinder_AcademicSessionReport : System.Web.UI.Page
             string LessonName = DTLesson.Rows[0].ItemArray[2].ToString();
             if (AllLesson == "")
             {
-                if (highcheck.Checked == false)
+                if (checkhc_ssrs == false)
                 {
                 RV_LPReport.Visible = false;
                 }
@@ -438,7 +475,7 @@ public partial class StudentBinder_AcademicSessionReport : System.Web.UI.Page
             }
             else
             {
-                if (highcheck.Checked == true)
+                if (checkhc_ssrs == true)
                 {
                     fillGraphhighchart(AllLesson, LessonName);
                     //graphPopup.Visible = false;
@@ -663,7 +700,7 @@ public partial class StudentBinder_AcademicSessionReport : System.Web.UI.Page
             if (ListBox2.Items.Count == 1)
                 ListBox2.SelectedIndex = 0;
             else
-            ListBox2.SelectedIndex = -1;
+                ListBox2.SelectedIndex = -1;
 
             if (ListBox1.Items.Count == 1)
                 ListBox1.SelectedIndex = 0;
@@ -764,7 +801,7 @@ public partial class StudentBinder_AcademicSessionReport : System.Web.UI.Page
             if (ListBox1.Items.Count == 1)
                 ListBox1.SelectedIndex = 0;
             else
-            ListBox1.SelectedIndex = -1;
+                ListBox1.SelectedIndex = -1;
         }
         else
         {
@@ -828,7 +865,7 @@ public partial class StudentBinder_AcademicSessionReport : System.Web.UI.Page
         {
             if (Validate() == true)
             {
-                if (highcheck.Checked == true)
+                if (checkhc_ssrs == true)
                 {
 
                     string scripts = "showPopups();";
@@ -965,7 +1002,7 @@ public partial class StudentBinder_AcademicSessionReport : System.Web.UI.Page
                         StatusId += LPStat.Rows[i]["LookupId"].ToString() + ",";
                     }
                     //string[] StudentName = sess.StudentName.Split(',');
-                    if (highcheck.Checked == true)
+                    if (checkhc_ssrs == true)
                     {
                         sDate = StartDate.ToString();
                         eDate = enddate.ToString();
@@ -1087,7 +1124,7 @@ public partial class StudentBinder_AcademicSessionReport : System.Web.UI.Page
                     string SetId = drpSetname.SelectedValue;
                     AllLesson = Convert.ToString(ObjData.FetchValue("SELECT LessonPlanId FROM DSTempHdr WHERE DSTempHdrId=" + templateId));
                     Session["AcademicLessons"] = AllLesson;
-                    if (Mhighcheck.Checked == true)
+                    if (mcheckhc_ssrs == true)
                     {
                         RV_LPReport.Visible = false;
                     if (AllLesson == "")
@@ -1208,7 +1245,7 @@ public partial class StudentBinder_AcademicSessionReport : System.Web.UI.Page
                 Warning[] warnings;
                 string[] streamids;
                 string mimeType, encoding, extension, deviceInfo;
-                    if (highcheck.Checked == false && Mhighcheck.Checked==false)
+                if (checkhc_ssrs == false && mcheckhc_ssrs == false)
                 {
                     deviceInfo = "<DeviceInfo><PageHeight>8.5in</PageHeight><PageWidth>11in</PageWidth><MarginTop>.5cm</MarginTop></DeviceInfo>";
 
@@ -1315,7 +1352,7 @@ public partial class StudentBinder_AcademicSessionReport : System.Web.UI.Page
     {
         try
         {
-            if (highcheck.Checked == true || Mhighcheck.Checked==true)
+            if (checkhc_ssrs == true || mcheckhc_ssrs == true)
             {
 
                 string sourcePdfPath = HttpContext.Current.Server.MapPath("~/StudentBinder/Exported/TempSession/");
@@ -1358,7 +1395,7 @@ public partial class StudentBinder_AcademicSessionReport : System.Web.UI.Page
                 response.BinaryWrite(data);
                 response.End();
                 //HttpContext.Current.ApplicationInstance.CompleteRequest();
-                if (highcheck.Checked == true)
+                if (checkhc_ssrs == true)
                 {
                 btnsubmit_Click(sender, e);
                 }
@@ -1403,7 +1440,7 @@ public partial class StudentBinder_AcademicSessionReport : System.Web.UI.Page
             }
             string LessonId = ddlLessonplan1.SelectedValue.ToString();
             string LessonName = ddlLessonplan1.SelectedItem.Text.ToString();
-            if (highcheck.Checked == true)
+            if (checkhc_ssrs == true)
             {
                 fillGraphhighchart(LessonId, LessonName);
                 //graphPopup.Visible = false;
@@ -1421,7 +1458,7 @@ public partial class StudentBinder_AcademicSessionReport : System.Web.UI.Page
     {
         string LessonId = ddlLessonplan1.SelectedValue.ToString();
         string LessonName = ddlLessonplan1.SelectedItem.Text.ToString();
-        if (highcheck.Checked == true)
+        if (checkhc_ssrs == true)
         {
             fillGraphhighchart(LessonId, LessonName);
             //graphPopup.Visible = false;
@@ -1445,7 +1482,7 @@ public partial class StudentBinder_AcademicSessionReport : System.Web.UI.Page
             }
             string LessonId = ddlLessonplan1.SelectedValue.ToString();
             string LessonName = ddlLessonplan1.SelectedItem.Text.ToString();
-            if (highcheck.Checked == true)
+            if (checkhc_ssrs == true)
             {
                 fillGraphhighchart(LessonId, LessonName);
                 //graphPopup.Visible = false;
@@ -1708,7 +1745,7 @@ public partial class StudentBinder_AcademicSessionReport : System.Web.UI.Page
             }
         }
         RV_LPReport.ShowParameterPrompts = false;
-        if (highcheck.Checked == false)
+        if (checkhc_ssrs == false)
         {
     ReportParameter[] parm = new ReportParameter[11];
             parm[0] = new ReportParameter("StartDate", StartDate.ToString());
@@ -2031,7 +2068,7 @@ public partial class StudentBinder_AcademicSessionReport : System.Web.UI.Page
     {
         if (Validate() == true)
         {
-            if (Mhighcheck.Checked == false)
+            if (mcheckhc_ssrs == false)
             {
             GenerateMaintenanceReport();
         }
@@ -2045,7 +2082,7 @@ public partial class StudentBinder_AcademicSessionReport : System.Web.UI.Page
         }
         else
             {
-            if (Mhighcheck.Checked == false)
+                if (mcheckhc_ssrs == false)
             {
                 RV_LPReport.Visible = false;
             }
@@ -2268,7 +2305,7 @@ public partial class StudentBinder_AcademicSessionReport : System.Web.UI.Page
     }
     protected void btnDone_Click(object sender, EventArgs e)
     {
-        if (highcheck.Checked == true)
+        if (checkhc_ssrs == true)
         {
             string script = "showPopup();";
             ScriptManager.RegisterStartupScript(this, this.GetType(), "show", script, true);

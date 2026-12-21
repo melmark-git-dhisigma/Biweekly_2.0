@@ -49,6 +49,7 @@ public partial class StudentBinder_BiweeklyBehaviorGraph : System.Web.UI.Page
     public string gategraph;
     public string stname;
     public bool medno=false;
+    public bool checkhc_ssrs = false;
     protected void Page_Load(object sender, EventArgs e)
     {
         //  lbgraph.Visible = false;
@@ -72,6 +73,19 @@ public partial class StudentBinder_BiweeklyBehaviorGraph : System.Web.UI.Page
                     Response.Redirect("Error.aspx?Error=You are not authorized to access this Page.Contact Program Administrator");
                 }
             }
+
+            if ((ConfigurationManager.AppSettings["ClinicalDefault"].ToString() == "SSRS" && highcheck.Checked == true)
+                || (ConfigurationManager.AppSettings["ClinicalDefault"].ToString() == "Highchart" && highcheck.Checked == false))
+            {
+                checkhc_ssrs = true;
+            }
+
+            if ((ConfigurationManager.AppSettings["ClinicalDefault"].ToString() == "SSRS" && highcheck.Checked == false)
+                || (ConfigurationManager.AppSettings["ClinicalDefault"].ToString() == "Highchart" && highcheck.Checked == true))
+            {
+                checkhc_ssrs = false;
+            }
+
             if (!IsPostBack)
             {
                 FILLBEHAVIOR();
@@ -335,7 +349,7 @@ public partial class StudentBinder_BiweeklyBehaviorGraph : System.Web.UI.Page
         int studid = Convert.ToInt32(Request.QueryString["studid"].ToString());
         //ObjData.ExecuteSp();
         tdMsg.InnerHtml = "";
-        if (highcheck.Checked == false)
+        if (checkhc_ssrs == false)
         {
         RV_Behavior.Visible = true;
         }
@@ -414,7 +428,7 @@ public partial class StudentBinder_BiweeklyBehaviorGraph : System.Web.UI.Page
 
         if (behavior == "")
         {
-            if (highcheck.Checked == false)
+            if (checkhc_ssrs == false)
             {
             RV_Behavior.Visible = false;
             }
@@ -458,7 +472,7 @@ public partial class StudentBinder_BiweeklyBehaviorGraph : System.Web.UI.Page
         //if(DTLesson != null)
         //behavior = ListBox2.Items.Count.Rows[0].ItemArray[0].ToString();
         behavior = ListBox2.Items[0].Value;
-        if (highcheck.Checked == true)
+        if (checkhc_ssrs == true)
         {
             fillGraphhighchart(behavior);
         }
@@ -776,7 +790,7 @@ public partial class StudentBinder_BiweeklyBehaviorGraph : System.Web.UI.Page
             }
 
             RV_Behavior.ShowParameterPrompts = false;
-            if (highcheck.Checked == false)
+            if (checkhc_ssrs == false)
             {
             ReportParameter[] parameter = new ReportParameter[12];
             parameter[0] = new ReportParameter("StartDate", StartDate);
@@ -1030,7 +1044,8 @@ public partial class StudentBinder_BiweeklyBehaviorGraph : System.Web.UI.Page
     {
         try
         {
-            if (highcheck.Checked == true) {
+            if (checkhc_ssrs == true)
+            {
                 string scripts = "showPopups();";
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "Showpop", scripts, true);
             }
@@ -1142,7 +1157,7 @@ public partial class StudentBinder_BiweeklyBehaviorGraph : System.Web.UI.Page
                 dted = DateTime.ParseExact(txtEdate.Text.Trim().Replace("-", "/"), "MM/dd/yyyy", CultureInfo.InvariantCulture);
                 string StartDate = dtst.ToString("yyyy-MM-dd");
                 string enddate = dted.ToString("yyyy-MM-dd");
-                if (highcheck.Checked == true)
+                if (checkhc_ssrs == true)
                 {
                     
                 sdate = StartDate;
@@ -1300,7 +1315,7 @@ public partial class StudentBinder_BiweeklyBehaviorGraph : System.Web.UI.Page
     {
         try
         {
-            if (highcheck.Checked == true)
+            if (checkhc_ssrs == true)
             {
 
                 string sourcePdfPath = HttpContext.Current.Server.MapPath("~/StudentBinder/Exported/TempClinical/");
@@ -1521,7 +1536,7 @@ public partial class StudentBinder_BiweeklyBehaviorGraph : System.Web.UI.Page
                 ddlLessonplan.SelectedIndex = id - 1;
             }
             string LessonId = ddlLessonplan.SelectedValue.ToString();
-            if (highcheck.Checked == true)
+            if (checkhc_ssrs == true)
             {
                 fillGraphhighchart(LessonId);
             }
@@ -1544,7 +1559,7 @@ public partial class StudentBinder_BiweeklyBehaviorGraph : System.Web.UI.Page
                 ddlLessonplan.SelectedIndex = id + 1;
             }
             string LessonId = ddlLessonplan.SelectedValue.ToString();
-            if (highcheck.Checked == false)
+            if (checkhc_ssrs == false)
             {
             string script = "closePopup();";
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "hidepop", script, true);
@@ -1559,7 +1574,7 @@ public partial class StudentBinder_BiweeklyBehaviorGraph : System.Web.UI.Page
     protected void ddlLessonplan_SelectedIndexChanged(object sender, EventArgs e)
     {
         string LessonId = ddlLessonplan.SelectedValue.ToString();
-        if (highcheck.Checked == true)
+        if (checkhc_ssrs == true)
         {
             fillGraphhighchart(LessonId);
         }
@@ -1709,7 +1724,7 @@ public partial class StudentBinder_BiweeklyBehaviorGraph : System.Web.UI.Page
     }
     protected void btnDone_Click(object sender, EventArgs e)
     {
-        if (highcheck.Checked == true)
+        if (checkhc_ssrs == true)
         {
             string script = "showPopup();";
             ScriptManager.RegisterStartupScript(this, this.GetType(), "show", script, true);

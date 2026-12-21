@@ -40,8 +40,22 @@ public partial class StudentBinder_ProgressSummaryReport : System.Web.UI.Page
     Dictionary<string, string> columntypesdict = new Dictionary<string, string>();
     int countlesson = 0;
     int countdatalist = 0;
+    public bool checkhc_ssrs = false;
     protected void Page_Load(object sender, EventArgs e)
+    {    
+
+  				//PSR 
+        if ((ConfigurationManager.AppSettings["PSRDefault"].ToString() == "SSRS" && highcheck.Checked == true)
+                    || (ConfigurationManager.AppSettings["PSRDefault"].ToString() == "Highchart" && highcheck.Checked == false))
     {
+                    checkhc_ssrs = true;
+                }
+
+        if ((ConfigurationManager.AppSettings["PSRDefault"].ToString() == "SSRS" && highcheck.Checked == false)
+                    || (ConfigurationManager.AppSettings["PSRDefault"].ToString() == "Highchart" && highcheck.Checked == true))
+                {
+                    checkhc_ssrs = false;
+                }
         if (!IsPostBack)
         {
             LoadLessonPlan();            
@@ -59,7 +73,7 @@ public partial class StudentBinder_ProgressSummaryReport : System.Web.UI.Page
             tableDurFormat.Visible = false;
             if (Validation() == true)
             {
-                if (highcheck.Checked == false)
+                if (checkhc_ssrs == false)
                 {
                 GenerateReport();
                 }
