@@ -24,9 +24,23 @@ public partial class StudentBinder_ProgressSummaryReportClinical : System.Web.UI
     DataTable dateandcount = new DataTable();
     DataTable allless = new DataTable();
     DataTable alldata = new DataTable();
+    public bool checkhc_ssrs = false;    
 
     protected void Page_Load(object sender, EventArgs e)
     {
+                //CPSR 
+        if ((ConfigurationManager.AppSettings["CPSRDefault"].ToString() == "SSRS" && highcheck.Checked == true)
+                    || (ConfigurationManager.AppSettings["CPSRDefault"].ToString() == "Highchart" && highcheck.Checked == false))
+                {
+                    checkhc_ssrs = true;
+                }
+
+        if ((ConfigurationManager.AppSettings["CPSRDefault"].ToString() == "SSRS" && highcheck.Checked == false)
+                    || (ConfigurationManager.AppSettings["CPSRDefault"].ToString() == "Highchart" && highcheck.Checked == true))
+                {
+                    checkhc_ssrs = false;
+                }       
+
         btnExport.Visible = false;
         clsview.Visible = false;
         Gvclsbehadate.Visible = false;
@@ -361,7 +375,7 @@ public partial class StudentBinder_ProgressSummaryReportClinical : System.Web.UI
                 tdMsg.Visible = false;
                 td1.Visible = false;
                 btnExport.Visible = true;
-                if (highcheck.Checked == false)
+                if (checkhc_ssrs == false)
                 {
                 RV_ExcelReport.Visible = true;
                 GenerateReport();

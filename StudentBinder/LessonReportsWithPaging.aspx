@@ -944,7 +944,8 @@
                  var checkbox = document.getElementById('<%= highcheck.ClientID %>');
                   var button1 = document.getElementById('<%= btnsubmit.ClientID %>');
                   var button2 = document.getElementById('<%= btnsubmith.ClientID %>');
-                  if (checkbox.checked) {
+                 var academicDefault = '<%= System.Configuration.ConfigurationManager.AppSettings["AcademicDefault"] %>';
+                    if ((checkbox.checked == true && academicDefault == "SSRS")||(checkbox.checked == false && academicDefault == "Highchart")) {
                       button1.style.display = 'none';
                       button2.style.display = 'block';
                   } else {

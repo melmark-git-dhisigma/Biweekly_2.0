@@ -154,14 +154,16 @@
         }
         function showMessage2() {
             var checkbox = document.getElementById('<%= highcheck.ClientID %>');
-            if (checkbox.checked) {
+            var PSRDefault = '<%= System.Configuration.ConfigurationManager.AppSettings["PSRDefault"] %>';
+            if ((checkbox.checked == true && PSRDefault == "SSRS") || (checkbox.checked == false && PSRDefault == "Highchart")) {
                 $('#overlay').show();
             }
         }
         function showMessage3() {
             var checkbox = document.getElementById('<%= highcheck.ClientID %>');
             var dlBehavior = document.getElementById('<%= dlLesson.ClientID %>');
-            if (checkbox.checked && !dlBehavior) {
+            var PSRDefault = '<%= System.Configuration.ConfigurationManager.AppSettings["PSRDefault"] %>';
+            if ((checkbox && checkbox.checked && !dlBehavior && PSRDefault == "SSRS") || (checkbox && checkbox.checked == false && PSRDefault == "Highchart" && classicGrid)) {
                 $('#overlay').show();
             }
         }

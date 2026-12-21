@@ -826,7 +826,8 @@
                 var checkbox = document.getElementById('<%= highcheck.ClientID %>');
                  var button1 = document.getElementById('<%= btnsubmit.ClientID %>');
                  var button2 = document.getElementById('<%= btnsubmith.ClientID %>');
-                 if (checkbox.checked) {
+                 var ClinicalDefault = '<%= System.Configuration.ConfigurationManager.AppSettings["ClinicalDefault"] %>';
+                if ((checkbox.checked == true && ClinicalDefault == "SSRS")||(checkbox.checked == false && ClinicalDefault == "Highchart")) {
                      button1.style.display = 'none';
                      button2.style.display = 'block';
                  } else {

@@ -180,7 +180,8 @@
         }
         function HideWait2() {
             $('.loading').fadeOut('fast');//, function () { });
-            if (document.getElementById('highcheck').checked) {
+            var ChainDefault = '<%= System.Configuration.ConfigurationManager.AppSettings["ChainDefault"] %>';
+            if ((document.getElementById('highcheck').checked == true && ChainDefault == "SSRS") || (document.getElementById('highcheck').checked == false && ChainDefault == "Highchart")) {
                 CloseDownload();
             }
         }
@@ -390,9 +391,10 @@
         </div>
        <asp:hiddenfield id="hdnExport" runat="server" value="" />
         <script>
-
-            if (document.getElementById('highcheck').checked) {
-                var treatment = '';
+            function loadchart() {
+                var ChainDefault = '<%= System.Configuration.ConfigurationManager.AppSettings["ChainDefault"] %>';
+                if ((document.getElementById('highcheck').checked == true && ChainDefault == "SSRS") || (document.getElementById('highcheck').checked == false && ChainDefault == "Highchart")) {
+                    var treatment = '';
                 // set cont size start
                 var myDiv = document.getElementById('cont');
                 if ("<%=reptype%>" == "true" || "<%=reptype%>" == "True") {
@@ -589,8 +591,9 @@
 
                     alert("something went wrong!");
                 }
-            }
-            function DrawChart(treatment, medicData, yAxisname, plotdata, minx, maxx, maxy) {
+                }
+                }
+                function DrawChart(treatment, medicData, yAxisname, plotdata, minx, maxx, maxy) {
                 Highcharts.chart('cont', {
                     exporting: {
                         enabled: false
@@ -734,7 +737,8 @@ year
                 var lessnum = less.length;
                 var i = 0;
                 function exportChart() {
-                    if (document.getElementById('highcheck').checked) {
+                    var ChainDefault = '<%= System.Configuration.ConfigurationManager.AppSettings["ChainDefault"] %>';
+                    if ((document.getElementById('highcheck').checked == true && ChainDefault == "SSRS") || (document.getElementById('highcheck').checked == false && ChainDefault == "Highchart")) {
                         processNextChart();
                     }
                 }

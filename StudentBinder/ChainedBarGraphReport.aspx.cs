@@ -35,6 +35,7 @@ public partial class StudentBinder_ChainedBarGraphReport : System.Web.UI.Page
     public int tempid;
     public string classtype;
     public bool reptype = false;
+    public bool checkhc_ssrs = false;
     protected void Page_Load(object sender, EventArgs e)
     {
         try
@@ -52,6 +53,21 @@ public partial class StudentBinder_ChainedBarGraphReport : System.Web.UI.Page
                     Response.Redirect("Error.aspx?Error=You are not authorized to access this Page.Contact Program Administrator");
                 }
             }
+
+            //Chained
+            if ((ConfigurationManager.AppSettings["ChainDefault"].ToString() == "SSRS" && highcheck.Checked == true)
+                || (ConfigurationManager.AppSettings["ChainDefault"].ToString() == "Highchart" && highcheck.Checked == false))
+            {
+                checkhc_ssrs = true;
+            }
+
+            if ((ConfigurationManager.AppSettings["ChainDefault"].ToString() == "SSRS" && highcheck.Checked == false)
+                || (ConfigurationManager.AppSettings["ChainDefault"].ToString() == "Highchart" && highcheck.Checked == true))
+            {
+                checkhc_ssrs = false;
+            }
+
+
             if (!IsPostBack)
             {
                 sess = (clsSession)Session["UserSession"];
@@ -237,7 +253,7 @@ public partial class StudentBinder_ChainedBarGraphReport : System.Web.UI.Page
             }
 
             RV_LPReport.ShowParameterPrompts = false;
-            if (highcheck.Checked == false)
+            if (checkhc_ssrs == false)
             {
             ReportParameter[] parm = new ReportParameter[8];
             parm[0] = new ReportParameter("LessonPlanId", AllLesson);
@@ -283,7 +299,10 @@ public partial class StudentBinder_ChainedBarGraphReport : System.Web.UI.Page
                                             "&tempID=" + tempid +
                                             "&classtype=" + classtype +
                                             "&prompttype=" + prompttype;
-            }
+
+                    string script = "loadchart();";
+                    ScriptManager.RegisterStartupScript(this, this.GetType(), "loadchart", script, true);
+                }
                 catch (Exception ex)
                 {
                     csrplog.Status = "Failed";
@@ -336,7 +355,7 @@ public partial class StudentBinder_ChainedBarGraphReport : System.Web.UI.Page
                 ChainedBarReport.ServerReport.ReportServerUrl = new Uri(ConfigurationManager.AppSettings["ReportUrl"]);
                 ChainedBarReport.ServerReport.Refresh();
                 string LPStatus = ObjData.FetchValue("SELECT LookupName FROM LOOKUP LU INNER JOIN DSTempHdr HD ON LU.LookupId=HD.StatusId WHERE LookupType='TemplateStatus' AND DSTempHdrId=" + templateId).ToString();
-                if (highcheck.Checked == true)
+                if (checkhc_ssrs == true)
                 {
                     ScriptManager.RegisterClientScriptBlock(this, typeof(Page), Guid.NewGuid().ToString(), "loadWait();", true);
                     lid = Convert.ToInt32(AllLesson);
@@ -461,7 +480,7 @@ public partial class StudentBinder_ChainedBarGraphReport : System.Web.UI.Page
     {
         try
         {
-            if (highcheck.Checked == true)
+            if (checkhc_ssrs == true)
             {
 
                 string sourcePdfPath = HttpContext.Current.Server.MapPath("~/StudentBinder/Exported/TempChained/");
