@@ -801,16 +801,12 @@ public partial class StudentBinder_Datasheet : System.Web.UI.Page
                                 for (int i = 0; i < dt.Rows.Count; i++)
                                 {
                                     string tempString = dt.Rows[i]["StepName"].ToString();
-                                    tempString = tempString.Replace(", ", ",").ToString(); // Space Removal May 5 2020
-                                    do
-                                    {
-                                        tempString = tempString.Replace(", ", ",").ToString();
-                                    } while (tempString.Contains(", "));
-                               
 
-                                    if(distractorSamples!=null)
+                                    tempString = tempString.Replace(", ", ",");
+
+                                    if (distractorSamples != null && distractorSamples.Any(x => !string.IsNullOrWhiteSpace(x)))
                                     {
-                                        string matchDistractors = String.Join(",", distractorSamples);
+                                        string matchDistractors = String.Join(",", distractorSamples.Where(x => !string.IsNullOrWhiteSpace(x)));
                                         tempString = getNormalSample(distractorSamples, matchDistractors, tempString);
                                     }
 
@@ -1010,8 +1006,7 @@ public partial class StudentBinder_Datasheet : System.Web.UI.Page
                                         foreach (DataRow dr in dt.Rows)
                                         {
                                             string stepname = dr["StepName"].ToString();
-                                            string[] samplesCollection = stepname.Split('[');
-                                            string[] samples = samplesCollection[1].Split(',');
+                                            string[] samples = clsMathToSamples.GetAnsList(stepname);
                                             sampleCount = samples.Length;
                                         }
                                         int j = 0;
@@ -1040,9 +1035,25 @@ public partial class StudentBinder_Datasheet : System.Web.UI.Page
 
 
                                                     //string stepname = dr["StepName"].ToString();
+                                                    if (steps[i] == null)
+                                                    {
+                                                        //System.Diagnostics.Debug.WriteLine(
+                                                            //"NULL STEP: index=" + i
+                                                        //);
+                                                        continue;
+                                                    }
+
+                                                    if (steps[i].TrialText == null)
+                                                    {
+                                                        //System.Diagnostics.Debug.WriteLine(
+                                                            //"NULL TRIALTEXT: index=" + i +
+                                                            //", Question=" + steps[i].Questions
+                                                        //);
+                                                        continue;
+                                                    }
+
                                                     string stepname = steps[i].TrialText.Trim();
-                                                    string[] samplesCollection = stepname.Split('[');
-                                                    string[] samples = samplesCollection[1].Split(',');
+                                                    string[] samples = clsMathToSamples.GetAnsList(stepname);
                                                     //Keep the same order for qustn and samples
                                                     
                                                     drst["StepCd"] = stepname;
@@ -1054,7 +1065,6 @@ public partial class StudentBinder_Datasheet : System.Web.UI.Page
 
                                                     for (int index = 0; index < samples.Length; index++)
                                                     {
-                                                        samples[index] = samples[index].Replace("]", "");
                                                         drst["Samples" + index] = samples[index].Trim();
 
 
@@ -3130,8 +3140,7 @@ public partial class StudentBinder_Datasheet : System.Web.UI.Page
                                 foreach (DataRow dr in dt.Rows)
                                 {
                                     string stepname = dr["StepName"].ToString();
-                                    string[] samplesCollection = stepname.Split('[');
-                                    string[] samples = samplesCollection[1].Split(',');
+                                    string[] samples = clsMathToSamples.GetAnsList(stepname);
                                     colmncount = 8 + samples.Length - grdDataSht.Columns.Count;
                                     for (int i = 0; i < samples.Length; i++)
                                     {
@@ -32703,13 +32712,62 @@ public partial class StudentBinder_Datasheet : System.Web.UI.Page
             if (matchDistractors != null)
             {
                 string tempStringcopy = steptempstring;
-                string firstpart = tempStringcopy.Substring(0, tempStringcopy.IndexOf(":"));
-                firstpart = firstpart.Trim();
-                string lastpart = tempStringcopy.Substring(tempStringcopy.IndexOf(":") + 1);
-                tempStringcopy = tempStringcopy.Substring(tempStringcopy.IndexOf("[") + 1);
-                tempStringcopy = tempStringcopy.Substring(0, tempStringcopy.IndexOf("]"));
 
-                string matchSelctd = tempStringcopy;
+                int endBracketIndex = tempStringcopy.LastIndexOf("]");
+
+                if (endBracketIndex < 0)
+                    return steptempstring;
+
+                int separatorIndex = -1;
+                int bracketIndex = -1;
+
+                for (int i = endBracketIndex - 1; i >= 0; i--)
+                {
+                    if (tempStringcopy[i] != ':')
+                        continue;
+
+                    int checkIndex = i + 1;
+
+                    while (checkIndex < endBracketIndex && Char.IsWhiteSpace(tempStringcopy[checkIndex]))
+                    {
+                        checkIndex++;
+                    }
+
+                    if (checkIndex < endBracketIndex && tempStringcopy[checkIndex] == '[')
+                    {
+                        separatorIndex = i;
+                        bracketIndex = checkIndex;
+                        break;
+                    }
+                }
+
+                if (separatorIndex < 0 || bracketIndex < 0)
+                    return steptempstring;
+
+                /*
+                 * Complete question/value.
+                 *
+                 * XX::00[]
+                 */
+                string firstpart =
+                    tempStringcopy
+                        .Substring(0, separatorIndex)
+                        .Trim();
+
+                /*
+                 * Complete option value.
+                 *
+                 * XX::00[]
+                 */
+                string lastpart =
+                    tempStringcopy
+                        .Substring(
+                            bracketIndex + 1,
+                            endBracketIndex - bracketIndex - 1)
+                        .Trim();
+
+                string matchSelctd = lastpart;
+
                 string[] nondistractors = new string[0];
                 string[] nondistractorsExceptional = new string[0];
                 string output = "";
@@ -32717,8 +32775,18 @@ public partial class StudentBinder_Datasheet : System.Web.UI.Page
                 if (matchSelctd != null)
                 {
                     List<string> diff;
-                    IEnumerable<string> set1 = matchSelctd.Split(',').Distinct();
-                    IEnumerable<string> set2 = matchDistractors.Split(',').Distinct();
+
+                    IEnumerable<string> set1 = matchSelctd
+                            .Split(',')
+                            .Select(x => x.Trim())
+                            .Where(x => !string.IsNullOrEmpty(x))
+                            .Distinct();
+
+                    IEnumerable<string> set2 = matchDistractors
+                            .Split(',')
+                            .Select(x => x.Trim())
+                            .Where(x => !string.IsNullOrEmpty(x))
+                            .Distinct();
 
                     if (set2.Count() > set1.Count())
                     {
@@ -32731,8 +32799,16 @@ public partial class StudentBinder_Datasheet : System.Web.UI.Page
                     if (diff != null)
                     {
                         output = String.Join(",", diff);
-                        nondistractors = output.Split(',');
-                        nondistractorsExceptional = output.Split(',');
+
+                        nondistractors = output
+                                .Split(',')
+                                .Select(x => x.Trim())
+                                .ToArray();
+
+                        nondistractorsExceptional = output
+                                .Split(',')
+                                .Select(x => x.Trim())
+                                .ToArray();
                     }
                 }
 
@@ -32795,16 +32871,34 @@ public partial class StudentBinder_Datasheet : System.Web.UI.Page
                 Random disrand = new Random();
                 if (nondistractorsExceptional.Length <= 1 && nondistractors.Length <= 1)
                 {
-                    if (distractorSamplesArry.Contains(firstpart))
+                    if (distractorSamplesArry != null && distractorSamplesArry.Contains(firstpart))
                     {
+                        if (nondistractorsExceptional.Length == 0)
+                        {
+                            return firstpart + ": " + lastpart;
+                        }
+
                         disindex = disrand.Next(nondistractorsExceptional.Length);
                         if (!Randlist.Contains(disindex.ToString()))
+                        {
                             Randlist.Add(disindex.ToString());
+                        }
                         else
-                        { 
-                            do{
+                        {
+                            int safetyCount = 0;
+
+                            do
+                            {
                                 disindex = disrand.Next(nondistractorsExceptional.Length);
-                            }while(!Randlist.Contains(disindex.ToString()));
+
+                                safetyCount++;
+
+                                if (safetyCount > 100)
+                                    break;
+
+                            }
+                            while (Randlist.Contains(disindex.ToString()));
+
                             Randlist.Add(disindex.ToString());
                         }
                         disindexString = nondistractorsExceptional[disindex].ToString();
@@ -32818,7 +32912,7 @@ public partial class StudentBinder_Datasheet : System.Web.UI.Page
                 }
                 else if (nondistractorsExceptional.Length > 1 && nondistractors.Length > 0)
                 {
-                    if (distractorSamplesArry.Contains(firstpart))
+                    if (distractorSamplesArry != null && distractorSamplesArry.Contains(firstpart))
                     {
                         int LoopInc = 0;
                         do
@@ -32826,13 +32920,25 @@ public partial class StudentBinder_Datasheet : System.Web.UI.Page
                             LoopInc++;
                             disindex = disrand.Next(nondistractors.Length);
                             if (!Randlist.Contains(disindex.ToString()))
+                            {
                                 Randlist.Add(disindex.ToString());
+                            }
                             else
                             {
+                                int safetyCount = 0;
+
                                 do
                                 {
                                     disindex = disrand.Next(nondistractorsExceptional.Length);
-                                } while (!Randlist.Contains(disindex.ToString()));
+
+                                    safetyCount++;
+
+                                    if (safetyCount > 100)
+                                        break;
+
+                                }
+                                while (Randlist.Contains(disindex.ToString()));
+
                                 Randlist.Add(disindex.ToString());
                             }
                             disindexString = nondistractors[disindex].ToString();
@@ -32868,13 +32974,25 @@ public partial class StudentBinder_Datasheet : System.Web.UI.Page
                                 LoopInc++;
                                 disindex = disrand.Next(nondistractors.Length);
                                 if (!Randlist.Contains(disindex.ToString()))
+                                {
                                     Randlist.Add(disindex.ToString());
+                                }
                                 else
                                 {
+                                    int safetyCount = 0;
+
                                     do
                                     {
                                         disindex = disrand.Next(nondistractorsExceptional.Length);
-                                    } while (!Randlist.Contains(disindex.ToString()));
+
+                                        safetyCount++;
+
+                                        if (safetyCount > 100)
+                                            break;
+
+                                    }
+                                    while (Randlist.Contains(disindex.ToString()));
+
                                     Randlist.Add(disindex.ToString());
                                 }
                                 disindexString = nondistractors[disindex].ToString();
@@ -32916,13 +33034,25 @@ public partial class StudentBinder_Datasheet : System.Web.UI.Page
                                     LoopInc++;
                                     disindex = disrand.Next(nondistractors.Length);
                                     if (!Randlist.Contains(disindex.ToString()))
+                                    {
                                         Randlist.Add(disindex.ToString());
+                                    }
                                     else
                                     {
+                                        int safetyCount = 0;
+
                                         do
                                         {
                                             disindex = disrand.Next(nondistractorsExceptional.Length);
-                                        } while (!Randlist.Contains(disindex.ToString()));
+
+                                            safetyCount++;
+
+                                            if (safetyCount > 100)
+                                                break;
+
+                                        }
+                                        while (Randlist.Contains(disindex.ToString()));
+
                                         Randlist.Add(disindex.ToString());
                                     }
                                     disindexString = nondistractors[disindex].ToString();
@@ -32953,19 +33083,31 @@ public partial class StudentBinder_Datasheet : System.Web.UI.Page
                 }
                 else
                 {
-                    if (distractorSamplesArry.Contains(firstpart))
+                    if (distractorSamplesArry != null && distractorSamplesArry.Contains(firstpart))
                     {
                         do
                         {
                             disindex = disrand.Next(nondistractorsExceptional.Length);
                             if (!Randlist.Contains(disindex.ToString()))
+                            {
                                 Randlist.Add(disindex.ToString());
+                            }
                             else
                             {
+                                int safetyCount = 0;
+
                                 do
                                 {
                                     disindex = disrand.Next(nondistractorsExceptional.Length);
-                                } while (!Randlist.Contains(disindex.ToString()));
+
+                                    safetyCount++;
+
+                                    if (safetyCount > 100)
+                                        break;
+
+                                }
+                                while (Randlist.Contains(disindex.ToString()));
+
                                 Randlist.Add(disindex.ToString());
                             }
                             disindexString = nondistractorsExceptional[disindex].ToString();
@@ -32986,13 +33128,25 @@ public partial class StudentBinder_Datasheet : System.Web.UI.Page
                             {
                                 disindex = disrand.Next(nondistractorsExceptional.Length);
                                 if (!Randlist.Contains(disindex.ToString()))
+                                {
                                     Randlist.Add(disindex.ToString());
+                                }
                                 else
                                 {
+                                    int safetyCount = 0;
+
                                     do
                                     {
                                         disindex = disrand.Next(nondistractorsExceptional.Length);
-                                    } while (!Randlist.Contains(disindex.ToString()));
+
+                                        safetyCount++;
+
+                                        if (safetyCount > 100)
+                                            break;
+
+                                    }
+                                    while (Randlist.Contains(disindex.ToString()));
+
                                     Randlist.Add(disindex.ToString());
                                 }
                                 disindexString = nondistractorsExceptional[disindex].ToString();
@@ -33012,14 +33166,17 @@ public partial class StudentBinder_Datasheet : System.Web.UI.Page
 
                     }
                 }
+
+                return tempString;
             }
-            return tempString;
+
+            return steptempstring;
         }
         catch (Exception ex)
         {
             ClsErrorLog clError = new ClsErrorLog();
             clError.WriteToLog(ex.ToString());
-            throw ex;
+            throw;
         }
     }
     //Code added for Distractor Functinality [28-oct-2021] End--
