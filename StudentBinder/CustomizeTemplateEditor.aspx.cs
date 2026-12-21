@@ -17503,9 +17503,9 @@ public partial class StudentBinder_CustomizeTemplateEditor : System.Web.UI.Page
                     {
 
                         string filename = System.IO.Path.GetFileName(fupDoc.FileName);
-                        if (filename.Length > 50)
+                        if (filename.Length > 250)
                         {
-                            divMessage.InnerHtml = clsGeneral.warningMsg("File name is too long. Please use a file name with 50 characters or less.");
+                            divMessage.InnerHtml = clsGeneral.warningMsg("File name is too long. Please use a file name with 250 characters or less.");
 
                             ScriptManager.RegisterClientScriptBlock(
                                 this,
