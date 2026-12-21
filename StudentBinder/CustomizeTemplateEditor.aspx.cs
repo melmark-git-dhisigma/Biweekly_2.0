@@ -18659,6 +18659,7 @@ public partial class StudentBinder_CustomizeTemplateEditor : System.Web.UI.Page
                         if (dt.Rows.Count > 0)
                         {
                             ScriptManager.RegisterClientScriptBlock(this, typeof(Page), Guid.NewGuid().ToString(), "MsgLPNameAlreadyExists();", true);
+                            return;
                         }
                         else
                         {
@@ -18815,9 +18816,10 @@ public partial class StudentBinder_CustomizeTemplateEditor : System.Web.UI.Page
                             else if (lessonEDate.Text == "" && lessonSDate.Text != "")
                                 UpdateDSTemphdr = "UPDATE DSTempHdr SET NoofTimesTried='" + txtNoofTimesTried.Text + "',NoofTimesTriedPer='" + noofTimesTriedPer.SelectedValue + "',LessonPlanGoal='" + clsGeneral.convertQuotes(txtLessonPlanGoal.Text.Trim()) + "',FrameandStrand='" + clsGeneral.convertQuotes(txtFramework.Text.Trim()) + "',SpecStandard='" + clsGeneral.convertQuotes(txtSpecStandrd.Text.Trim()) + "',SpecEntryPoint='" + clsGeneral.convertQuotes(txtSpecEntrypoint.Text.Trim()) + "',PreReq='" + clsGeneral.convertQuotes(txtPreSkills.Text.Trim()) + "',Materials='" + clsGeneral.convertQuotes(txtMaterials.Text.Trim()) + "',deletessn = '" + dsessn + "' ,LessonSDate= '" + lessonSDate.Text + "',LessonEDate= NULL WHERE DSTempHdrId='" + HeaderId + "'";
                             else
-                                UpdateDSTemphdr = "UPDATE DSTempHdr SET DSTemplateName='" + lessonName + "',NoofTimesTried='" + txtNoofTimesTried.Text + "',NoofTimesTriedPer='" + noofTimesTriedPer.SelectedValue + "',LessonPlanGoal='" + clsGeneral.convertQuotes(txtLessonPlanGoal.Text.Trim()) + "',FrameandStrand='" + clsGeneral.convertQuotes(txtFramework.Text.Trim()) + "',SpecStandard='" + clsGeneral.convertQuotes(txtSpecStandrd.Text.Trim()) + "',SpecEntryPoint='" + clsGeneral.convertQuotes(txtSpecEntrypoint.Text.Trim()) + "',PreReq='" + clsGeneral.convertQuotes(txtPreSkills.Text.Trim()) + "',Materials='" + clsGeneral.convertQuotes(txtMaterials.Text.Trim()) + "',deletessn = '" + dsessn + "' ,LessonSDate= '" + lessonSDate.Text + "' ,LessonEDate= '" + lessonEDate.Text + "' WHERE DSTempHdrId='" + HeaderId + "'";
+                                    UpdateDSTemphdr = "UPDATE DSTempHdr SET NoofTimesTried='" + txtNoofTimesTried.Text + "',NoofTimesTriedPer='" + noofTimesTriedPer.SelectedValue + "',LessonPlanGoal='" + clsGeneral.convertQuotes(txtLessonPlanGoal.Text.Trim()) + "',FrameandStrand='" + clsGeneral.convertQuotes(txtFramework.Text.Trim()) + "',SpecStandard='" + clsGeneral.convertQuotes(txtSpecStandrd.Text.Trim()) + "',SpecEntryPoint='" + clsGeneral.convertQuotes(txtSpecEntrypoint.Text.Trim()) + "',PreReq='" + clsGeneral.convertQuotes(txtPreSkills.Text.Trim()) + "',Materials='" + clsGeneral.convertQuotes(txtMaterials.Text.Trim()) + "',deletessn = '" + dsessn + "' ,LessonSDate= '" + lessonSDate.Text + "' ,LessonEDate= '" + lessonEDate.Text + "' WHERE DSTempHdrId='" + HeaderId + "'";
                             objData.Execute(UpdateDSTemphdr);
                             ScriptManager.RegisterClientScriptBlock(this, typeof(Page), Guid.NewGuid().ToString(), "MsgLPNameAlreadyExists();", true);
+                                return;
                             }
                             else
                             {
