@@ -149,6 +149,13 @@ public class clsMathToSamples
             //Got the string
             steps[iSteps] = new Step();
             steps[iSteps].AnswerIndex = ansIndex;
+            if (ansIndex < 0)
+            {
+                //System.Diagnostics.Debug.WriteLine(
+                    //"Answer not found in combination. Answer=[" + ans + "]"
+                //);
+                continue;
+            }
             steps[iSteps].Options = str;
             //steps[iSteps].Questions = "Find " + ans;
             steps[iSteps].Questions = ans;
@@ -198,6 +205,15 @@ public class clsMathToSamples
             }
         }
         int newIndex = FindNewAnsIndex(anslist, str1.Length);
+        if (ansIndex1 < 0)
+        {
+            //System.Diagnostics.Debug.WriteLine(
+                //"ANSWER NOT FOUND"
+                //+ " | Answer=[" + ans + "]"
+                //+ " | Options=[" + string.Join(",", str1) + "]"
+            //);
+            return;
+        }
         string temp = str1[ansIndex1];
         str1[ansIndex1] = str1[newIndex];
         str1[newIndex] = temp;
@@ -268,7 +284,7 @@ public class clsMathToSamples
         for (int i = 0; i < Objects.Length; i++)
         {
             System.Threading.Thread.Sleep(1);
-            int rVal = rand.Next(Objects.Length - 1);
+            int rVal = rand.Next(Objects.Length);
 
             string temp = Objects[i];
             Objects[i] = Objects[rVal];
@@ -284,7 +300,7 @@ public class clsMathToSamples
 
         for (int i = 0; i < Objects.Count; i++)
         {
-            int rVal = rand.Next(Objects.Count - 1);
+            int rVal = rand.Next(Objects.Count);
 
             object temp = Objects[i];
             Objects[i] = Objects[rVal];
@@ -662,9 +678,48 @@ public class clsMathToSamples
     }
     public static string GetQuestion(string question)
     {
-        question = question.Replace("Find ", "");
-        question = question.Substring(0, question.IndexOf(": "));
-        //question = question.Replace(" ", "");
+        if (string.IsNullOrWhiteSpace(question))
+        return question;
+
+        question = question.Replace("Find ", "").Trim();
+
+        // First, support the old format:
+        // Test 1: D1,Test 1,D2,Test 2
+        int oldSeparatorIndex = question.IndexOf(": ");
+
+        if (oldSeparatorIndex >= 0)
+        {
+            return question.Substring(0, oldSeparatorIndex).Trim();
+    }
+
+        // Support the new format:
+        // Test 1: [D1, Test 1, D2, Test 2]
+        int separatorIndex = -1;
+
+        for (int i = 0; i < question.Length; i++)
+        {
+            if (question[i] != ':')
+                continue;
+
+            int j = i + 1;
+
+            while (j < question.Length && char.IsWhiteSpace(question[j]))
+            {
+                j++;
+            }
+
+            if (j < question.Length && question[j] == '[')
+            {
+                separatorIndex = i;
+                break;
+            }
+        }
+
+        if (separatorIndex >= 0)
+        {
+            return question.Substring(0, separatorIndex).Trim();
+        }
+
         return question;
     }
     public static string[] GetAnsList(string question)

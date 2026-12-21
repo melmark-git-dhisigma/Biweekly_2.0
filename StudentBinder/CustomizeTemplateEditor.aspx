@@ -1133,7 +1133,12 @@
             var txt = document.getElementById("txtMatcSamples").value;            
             var sel = document.getElementById("lstMatchSamples");
             var listLength = sel.options.length;
-            //alert(listLength);
+
+            // Restrict ': [' in the sample text
+            if (txt.indexOf(": [") !== -1) {
+                document.getElementById('lbl_txt').innerHTML = "The text ': [' is not allowed.";
+                return false;
+            }
 
             for (var i = 0; i < listLength; i++) {
                 if (sel.options[i].text.toLowerCase() == txt.toLowerCase()) {
@@ -1142,6 +1147,7 @@
                 }
             }
 
+            return true;
         }
     </script>
 
