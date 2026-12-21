@@ -477,10 +477,14 @@
                     <td class="righ"><%=Dt.Rows[0]["DateofNextScheduled3YearEvaluation"] %></td>
                 </tr>
                 <tr>
-                    <td>Current IEP Expiration Date</td>
+                    <td>Current IEP Start Date</td>
                     <td class="righ"><%=Dt.Rows[0]["CurrentIEPStartDate"] %></td>
                 </tr>
-
+                <tr>
+                    <td>Current IEP Expiration Date</td>
+                    <td class="righ"><%=Dt.Rows[0]["CurrentIEPExpirationDate"] %></td>
+                </tr>
+                
                 <%
                          }
                          }
